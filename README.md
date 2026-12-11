@@ -23,13 +23,13 @@ Every seat is its own license, with its own id and holder. A 45-seat Business St
 
 - In the Customer Portal, **Request renewal** opens a checklist of the licenses in that row. Tick the ones to keep (for example **Only assigned**). Licenses left unticked end on their end date. On plans with 10 or more licenses, **Find a license** searches by name, email or license ID, and **Show** filters to ticked or unticked licenses.
 - Until Admin acts, the customer can **Withdraw request**. The licenses go back to *Ends unless you act*, and Admin sees the request as *Withdrawn* in Processed requests.
-- In the Admin Panel, each row is one request with its number of licenses, and shows how many of that subscription the customer left out. **Renew License** and **Decline** act on the whole request.
+- In the Admin Panel, each row is one request with its number of licenses, and shows how many of that subscription the customer left out. **Renew** (for example *Renew 72 licenses*) and **Decline** act on the whole request. **Find a request** searches by customer, plan or subscription ID.
 
 ## What else you can try
 
 - **Customer Portal:** see which licenses end and when, and open **Show licenses** to see who holds each one.
 - **Admin Panel:** requests sorted by urgency and marked *Pending Renewal*. A bell counts unread requests, and unread rows are tagged *New*. Declining needs a reason, which the customer sees.
-- **Demo controls:** the dark strip at the top changes the simulated date.
+- **Demo controls:** the dark strip at the top changes the simulated date. On a phone, they fold behind **Demo tools**.
   - **+1 Day** and **+7 Days** move the date forward.
   - **Simulate End Date Passed** shows licenses with no request ending automatically.
   - **Reset Demo Data** starts over, after asking you to confirm.

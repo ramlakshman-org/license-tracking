@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>License Renewal Monitoring for Microsoft 365 (Prototype)</title>
+<title>License Renewal Program for Microsoft 365 (Prototype)</title>
 <meta name="robots" content="noindex, nofollow">
 <style>
   :root{
@@ -54,6 +54,8 @@
   .demo-actions button:hover{background:rgba(255,255,255,.1)}
   .demo-actions button:focus-visible{outline-color:#8cbcf5}
   .demo-actions .quiet{color:#aeb8c6}
+  .demo-more{display:contents}
+  .demo-toggle{display:none}
   .reset-ask{display:inline-flex;align-items:center;gap:2px}
   .reset-ask .ra-q{color:#f5c97a;font-weight:600;padding:0 6px 0 10px;white-space:nowrap}
 
@@ -79,6 +81,7 @@
   .tab.role:hover{color:var(--ink)}
   .who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .who strong{color:var(--ink);font-size:14px}
+  .who-role{display:none}
   .tab-count{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--blue);color:#fff;font:600 12px/20px var(--num);text-align:center}
   .tab-count.zero{background:var(--rule);color:var(--ink-2)}
   .picker{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
@@ -89,10 +92,15 @@
   main{max-width:1240px;margin:0 auto;padding:40px 32px 64px}
   .headline{font-family:var(--num);font-weight:600;font-size:38px;line-height:1.12;letter-spacing:-.01em;max-width:34ch;text-wrap:balance}
   .headline em{font-style:normal}
+  .headline .hl-line{display:block}
   .headline .t-red{color:var(--red)} .headline .t-amber{color:var(--amber-ink)}
   .lede{margin-top:14px;color:var(--ink-2);max-width:70ch}
   .lede strong{color:var(--ink)}
   .meta{margin-top:4px;font-size:13px;color:var(--muted)}
+  .tally{margin-top:2px;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .tally strong{color:var(--ink)}
+  .link-inline{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--blue);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+  .link-inline:hover{color:var(--blue-hover)}
 
   .list-title{margin-top:34px;font-size:20px;font-weight:600}
   .list-title + .filters{margin-top:12px}
@@ -296,6 +304,7 @@
   .slip-note{margin-top:16px;font-size:13px;color:var(--ink-2);max-width:92ch;display:flex;gap:6px;align-items:flex-start}
   .slip-note > svg{margin-top:2px;color:var(--muted)}
   .slip-note.t-amber > svg{color:var(--amber-ink)}
+  .slip-note[hidden]{display:none}
   .slip-actions{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   .bulk-list{list-style:none;margin:0;padding:0;max-width:620px}
   .bulk-list li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
@@ -345,6 +354,9 @@
 
   /* ---------- Admin queue ---------- */
   .q-tools{display:flex;align-items:center;gap:16px;margin-top:30px;padding-bottom:14px}
+  .q-find{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 16px;margin-top:22px}
+  .q-find .pick-status{margin:0 0 9px}
+  .q-find + .q-tools{margin-top:14px}
   .check{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink-2);cursor:pointer}
   .check input,.a-check input{width:16px;height:16px;margin:0;cursor:pointer}
   .q-sort{margin-left:auto;font-size:13px;color:var(--muted)}
@@ -429,9 +441,18 @@
     .demo-inner{padding:4px 6px 4px 16px;flex-wrap:wrap;gap:0 2px}
     .demo-date{margin-right:8px}
     .demo-actions{display:contents}
-    .demo-actions [data-action="simulate-end"],.demo-actions [data-action="reset"],.reset-ask{order:2}
-    .reset-ask .ra-q{padding-left:0}
+    /* Phone demo bar (audit F-10): one row — simulated date, Guide, and "Demo tools", which unfolds the date controls. */
     .demo-actions .tour-open{order:1}
+    .demo-toggle{order:2;display:inline-flex;align-items:center;gap:4px;margin-left:auto;background:transparent;border:0;color:#fff;font-weight:600;font-size:13px;padding:5px 10px;min-height:40px;border-radius:3px}
+    .demo-toggle:hover{background:rgba(255,255,255,.1)}
+    .demo-toggle:focus-visible{outline:2px solid #8cbcf5}
+    .demo-toggle svg{transition:transform .15s}
+    .demo-toggle[aria-expanded="true"] svg{transform:rotate(90deg)}
+    .demo-more{order:3;display:flex;flex-wrap:wrap;gap:0 2px;width:100%;padding-bottom:4px}
+    .demo-inner:not(.is-open) .demo-more{display:none}
+    .reset-ask{flex-wrap:wrap}
+    .reset-ask .ra-q{padding-left:10px}
+    .lbl-long{display:none}
     .t-long{display:none}
     .t-short{display:inline}
     .demo-label{display:none}
@@ -440,13 +461,19 @@
     .demo-actions button{padding:5px 10px;min-height:40px}
     .g-head .btn{min-height:44px}
     .picker .who{flex:1;min-width:0}
+    /* Phone header (audit F-12): no one-tab row; the panel name and the full account name sit beside Sign out. */
+    .tabs{display:none}
+    .who{white-space:normal;line-height:1.3}
+    .who-role{display:block;font-size:12px;font-weight:600;color:var(--blue);letter-spacing:.01em}
+    .who-lbl{display:none}
+    .picker{padding-top:2px;border-top:1px solid var(--rule)}
     .picker{position:relative}
     .notif-wrap{position:static}
     .notif{left:0;right:0;width:auto;top:calc(100% + 4px)}
     main{padding:18px 16px 48px}
     .headline{font-size:26px}
     .lede{margin-top:8px;font-size:14px}
-    .demo-date .lbl{display:none}
+    .demo-date .lbl{color:#aeb8c6}
     .list-title{margin-top:16px;font-size:18px}
     .axis.c-axis,.axis.a-axis{margin-top:10px}
     .group{margin-top:14px}
@@ -698,6 +725,8 @@
   const subPlan = sub => (data.licenses.find(l => l.sub === sub) || {}).plan || sub;
   let notifOpen = false;
   let resetAsk = false;   // "Reset Demo Data" waits for a second, explicit click before wiping every request
+  let adminQ = '';        // Admin queue search text (this tab only)
+  let demoOpen = false;   // phone: demo controls folded behind one button
   const nowStamp = () => { const d = new Date(); return `${data.simDate}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
 
   /* Rows. Customer rows group the licenses of one subscription that share an end date, a status and a request;
@@ -929,6 +958,7 @@
      ==================================================================== */
   function clearTransient(){
     forms = { request:null, bulk:false, decline:null };
+    adminQ = ''; demoOpen = false; resetAsk = false;
     selected.clear(); undos.clear(); keepVisible.clear(); expanded.clear();
   }
 
@@ -1055,7 +1085,7 @@
     }
     let extra = '';
     if (r && r.status === 'declined' && (canRequest(s) || s === 'endedDeclined')) {
-      extra = `<p class="note t-red">${icon('info',14)}<span><strong>Declined ${fmtDate(r.processedAt)}:</strong> ${esc(sentence(r.reason))}${canRequest(s) ? ' You can send a new request.' : ''}</span></p>`;
+      extra = `<p class="note t-red">${icon('info',14)}<span><strong>Declined ${fmtDate(r.processedAt)}:</strong> ${esc(sentence(r.reason))}${canRequest(s) && !/new request/i.test(r.reason || '') ? ' You can send a new request.' : ''}</span></p>`;
     }
     if (r && r.status === 'completed' && canRequest(s)) {
       extra = `<p class="note">${icon('info',14)}<span>Last renewed ${fmtDate(r.processedAt)} for ${TERMS[r.term].label}.</span></p>`;
@@ -1068,10 +1098,14 @@
      Rendering — chrome
      ==================================================================== */
   function renderDemoBar(){
-    document.getElementById('demobar').innerHTML = `
+    const bar = document.getElementById('demobar');
+    bar.classList.toggle('is-open', demoOpen || resetAsk);   // phone: a pending Reset question stays visible
+    bar.innerHTML = `
       <span class="demo-label">Demo controls</span>
-      <span class="demo-date"><span class="lbl">Simulated today </span><strong>${weekday(data.simDate)} ${fmtDate(data.simDate)}</strong></span>
+      <span class="demo-date"><span class="lbl">Simulated<span class="lbl-long"> today</span> </span><strong>${weekday(data.simDate)} ${fmtDate(data.simDate)}</strong></span>
+      <button class="demo-toggle" data-action="demo-toggle" data-key="demo-toggle" aria-expanded="${demoOpen}" aria-controls="demo-more">Demo tools${icon('chevron',14)}</button>
       <span class="demo-actions">
+        <span class="demo-more" id="demo-more">
         <button data-action="advance" data-value="1" data-key="adv1">+1 Day</button>
         <button data-action="advance" data-value="7" data-key="adv7">+7 Days</button>
         <button data-action="simulate-end" data-key="simend" title="${ui.view === 'customer'
@@ -1080,6 +1114,7 @@
         ${resetAsk
           ? `<span class="reset-ask" role="group" aria-labelledby="reset-q"><span class="ra-q" id="reset-q">Reset all sample data?</span><button data-action="reset-yes" data-key="reset-yes">Yes, reset</button><button class="quiet" data-action="reset-no" data-key="reset-no">Cancel</button></span>`
           : `<button class="quiet" data-action="reset" data-key="reset">Reset Demo Data</button>`}
+        </span>
         ${ui.tour.open ? '' : `<button class="tour-open" data-action="tour-open" data-key="tour-open"><span class="t-long">Walkthrough</span><span class="t-short">Guide<span class="sr-only"> to the walkthrough</span></span></button>`}
       </span>`;
   }
@@ -1093,7 +1128,8 @@
       : `<span class="tab role" data-key="role">Customer Portal</span>`;
     document.getElementById('picker').innerHTML = `
       ${ui.view === 'admin' ? bell() : ''}
-      <span class="who" title="${esc(a.email || '')}">Signed in as <strong>${ui.view === 'admin' ? 'Admin team' : `${esc(a.name || '')}, ${esc(customerName(ui.customerId))}`}</strong></span>
+      <span class="who" title="${esc(a.email || '')}"><span class="who-role">${ui.view === 'admin' ? 'Admin Panel' : 'Customer Portal'}</span><span class="who-lbl">Signed in as </span><strong>${ui.view === 'admin' ? 'Admin team'
+        : `<span class="who-name">${esc(a.name || '')}</span><span class="who-sep">, </span><span class="who-org">${esc(customerName(ui.customerId))}</span>`}</strong></span>
       <button class="btn btn-quiet btn-sm" data-action="sign-out" data-key="sign-out">Sign out</button>`;
   }
 
@@ -1210,6 +1246,8 @@
         </fieldset>
       </div>
       <p class="slip-note">${icon('info',14)}<span>Nothing renews until Admin renews it. Licenses you do not request end on ${fmtDate(g.endDate)}.</span></p>
+      ${free ? `<p class="slip-note t-amber pick-free" id="pick-free-${id}" hidden>${icon('alert',14)}<span><span id="pick-free-t-${id}"></span>
+        <button type="button" class="link-inline" data-action="pick-set" data-value="untick-free" data-key="pick-untick-free-${id}">Untick unassigned</button></span></p>` : ''}
       <div class="slip-actions">
         <button class="btn btn-primary" data-action="send-request" data-key="send-${id}" id="send-${id}">Send request</button>
         <button class="btn btn-quiet" data-action="cancel-form" data-key="cancel-${id}">Cancel</button>
@@ -1218,11 +1256,12 @@
   }
 
   function bulkForm(rows){
-    const n = sum(rows, g => g.licenses.length);
+    const n = sum(rows, g => g.licenses.length), free = sum(rows, g => g.licenses.length - assignedCount(g.licenses));
     return `<div class="slip" id="bulk-form" role="group" aria-labelledby="bulk-title">
       <h3 class="slip-title" id="bulk-title">${icon('send')}Request renewal for ${plural(n,'license')}</h3>
       <ul class="bulk-list">${rows.map(g => `<li><span>${esc(g.plan)}</span><span class="num">${plural(g.licenses.length,'license')} · 1 year</span></li>`).join('')}</ul>
       <p class="slip-note">${icon('info',14)}<span>This sends one request per plan, with every license in it and a 1-year term. To leave some licenses out or change the term, use Request renewal on that plan.</span></p>
+      ${free ? `<p class="slip-note t-amber">${icon('alert',14)}<span>${free === 1 ? 'This includes 1 unassigned license' : `This includes ${free} unassigned licenses`}: nobody uses ${free === 1 ? 'it' : 'them'}, but ${free === 1 ? 'it renews' : 'they renew'} at the same cost.</span></p>` : ''}
       <div class="slip-actions">
         <button class="btn btn-primary" data-action="send-all" data-key="send-all">Send ${plural(rows.length,'request')}</button>
         <button class="btn btn-quiet" data-action="cancel-form" data-key="cancel-all">Cancel</button>
@@ -1286,6 +1325,14 @@
       requested: count(waiting),
       ended: count(mine.filter(x => isEnded(x.s)))
     };
+    // How the numbers on this screen fit together (audit F-07): the headline's 14-day count sits inside the
+    // "Expiring soon" count, and "All" is the licenses in service plus the ended ones.
+    const n14 = count(ending);
+    const tally = [
+      counts.expiring ? `<strong>${plural(counts.expiring,'license')}</strong> need${counts.expiring === 1 ? 's' : ''} a request within ${WINDOW_DAYS} days${n14 && n14 < counts.expiring ? ` (${n14} of them within ${CRITICAL_DAYS})` : ''}` : '',
+      counts.requested ? `${counts.requested} sent to Admin` : '',
+      `${count(live)} in service${counts.ended ? ` + ${counts.ended} ended = ${counts.all} in all` : ''}`
+    ].filter(Boolean).join(' · ');
     const filterBtn = (key, label) =>
       `<button data-action="filter" data-value="${key}" data-key="f-${key}" aria-pressed="${ui.filter === key}">${label}<span class="n">${counts[key]}</span></button>`;
 
@@ -1333,10 +1380,11 @@
     return `
       <h1 class="headline">${headline}</h1>
       <p class="lede"><strong>Licenses do not auto-renew.</strong> Any license without a submitted renewal request will end on its expiration date.</p>
-      <p class="meta">${esc(cust.name)} · ${plural(count(live),'license')} in service · one license per seat</p>
+      <p class="meta">${esc(cust.name)} · one license per seat</p>
+      <p class="tally">${tally}</p>
       <h2 class="list-title">My Licenses</h2>
       <div class="filters" role="group" aria-label="Show licenses">
-        ${filterBtn('all','All')}${filterBtn('expiring','Expiring soon')}${filterBtn('requested','Renewal requested')}${filterBtn('ended','Ended')}
+        ${filterBtn('all','All')}${filterBtn('expiring','Expiring soon')}${filterBtn('requested','Sent to Admin')}${filterBtn('ended','Ended')}
       </div>
       ${ui.filter === 'ended' ? '' : axis('customer')}
       ${sections || `<div class="empty"><strong>${emptyMsg[0]}</strong>${emptyMsg[1]}</div>`}`;
@@ -1385,7 +1433,7 @@
       ${daysCell(l, tone)}
       <div class="stripcell">${strip(l, tone)}${endLine}</div>
       <div class="a-act">
-        <button class="btn btn-primary" data-action="renew" data-id="${l.id}" data-key="renew-${l.id}">Renew License<span class="sr-only">, ${plural(n,'license')} for ${TERMS[r.term].label}: ${esc(cust)}, ${esc(l.plan)}</span></button>
+        <button class="btn btn-primary" data-action="renew" data-id="${l.id}" data-key="renew-${l.id}">Renew ${n === 1 ? 'license' : `${n} licenses`}<span class="sr-only"> for ${TERMS[r.term].label}: ${esc(cust)}, ${esc(l.plan)}</span></button>
         <button class="btn btn-quiet" data-action="open-decline" data-id="${l.id}" data-key="decline-${l.id}" aria-expanded="${open}" aria-controls="decline-${l.id}">Decline<span class="sr-only">: ${esc(cust)}, ${esc(l.plan)}</span></button>
       </div>
     </div>${open ? declineForm(l) : ''}${expanded.has(l.rid) ? licenseList(key) : ''}`;
@@ -1402,22 +1450,36 @@
     </div>`;
   }
 
+  // Admin queue search (audit F-11): customer, plan or subscription ID; every word must match.
+  const reqHay = b => `${customerName(b.customerId)} ${b.plan} ${b.sub}`.toLowerCase();
+  const adminMatch = b => (adminQ || '').toLowerCase().split(/\s+/).filter(Boolean).every(w => reqHay(b).includes(w));
+  const visiblePending = () => pendingBatches().filter(adminMatch);
+
   function renderAdmin(){
-    const pending = pendingBatches();
+    const allPending = pendingBatches();
+    const pending = allPending.filter(adminMatch);
     const items = pending.map(b => ({ b, end:b.endDate, done:false }))
       .concat([...undos.keys()].filter(rid => batchLicenses(rid).some(l => l.request.status === 'completed'))
+        .filter(rid => adminMatch(batchLicenses(rid)[0]))
         .map(rid => ({ b:{ rid }, end: undos.get(rid).snapshot[0].endDate, done:true })))
       .sort((a,b) => toUTC(a.end) - toUTC(b.end));
     const soon = items.filter(x => daysUntil(x.end) <= CRITICAL_DAYS);
     const later = items.filter(x => daysUntil(x.end) > CRITICAL_DAYS);
-    const soonPending = soon.filter(x => !x.done).length;
+    const allSoon = allPending.filter(b => daysUntil(b.endDate) <= CRITICAL_DAYS).length;
+    const searching = !!adminQ.trim();
 
-    // Keep the selection to requests that are still waiting.
+    // Keep the selection to requests that are still waiting and shown, so Renew selected never acts on a hidden row.
     [...selected].forEach(rid => { if (!pending.some(b => b.rid === rid)) selected.delete(rid); });
 
-    const headline = pending.length
-      ? `${plural(pending.length,'renewal request')} waiting, ${plural(sum(pending, b => b.licenses.length),'license')} in all.${soonPending ? ` <em class="t-red">${soonPending} ${soonPending === 1 ? 'ends' : 'end'} within ${CRITICAL_DAYS} days.</em>` : ''}`
+    // Headline (audit F-13): requests first, then how many of them are urgent; the license total moves to the meta line.
+    const np = allPending.length;
+    const urgent = !allSoon ? ''
+      : allSoon === np ? (np === 1 ? ' It ends' : np === 2 ? ' Both end' : ` All ${np} end`)
+      : ` ${allSoon} of them ${allSoon === 1 ? 'ends' : 'end'}`;
+    const headline = np
+      ? `${plural(np,'request')} waiting.${urgent ? `<em class="t-red hl-line">${urgent} within ${CRITICAL_DAYS} days.</em>` : ''}`
       : 'No renewal requests waiting.';
+    const tools = allPending.length || items.length;
 
     const groupMeta = list => {
       const waiting = list.filter(x => !x.done), done = list.length - waiting.length, parts = [];
@@ -1449,17 +1511,26 @@
     return `
       <h1 class="headline" id="queue-title" data-key="queue-title" tabindex="-1">${headline}</h1>
       <p class="lede">Only licenses a customer asked to renew appear here, one row per request. <strong>Anything without a request ends on its end date</strong> — it never renews on its own.</p>
+      ${np ? `<p class="tally">${plural(sum(allPending, b => b.licenses.length),'license')} in these requests · from ${plural(new Set(allPending.map(b => b.customerId)).size,'customer')}</p>` : ''}
       <h2 class="list-title">Renewal Requests Queue</h2>
+      ${tools ? `
+        <div class="q-find">
+          <label class="pf-field"><span class="pf-label">Find a request</span>
+            <span class="pf-box">${icon('search',15)}<input type="search" class="pick-q" id="admin-q" data-input="admin-q" data-key="admin-q" value="${esc(adminQ)}" placeholder="Customer, plan or subscription ID" autocomplete="off" spellcheck="false" aria-describedby="admin-q-status"></span></label>
+          <p class="hint pick-status${searching && !items.length ? ' is-empty' : ''}" id="admin-q-status" aria-live="polite">${!searching ? '' : items.length
+            ? `Showing ${plural(pending.length,'request')} of ${allPending.length}.`
+            : `No request matches “${esc(adminQ.trim())}”. <button type="button" class="link-inline" data-action="admin-q-clear" data-key="admin-q-clear">Clear search</button>`}</p>
+        </div>` : ''}
       ${items.length ? `
         <div class="q-tools">
-          <label class="check"><input type="checkbox" data-select="all" data-key="sel-all" ${allChecked ? 'checked' : ''} ${pending.length ? '' : 'disabled'}> Select all</label>
+          <label class="check"><input type="checkbox" data-select="all" data-key="sel-all" ${allChecked ? 'checked' : ''} ${pending.length ? '' : 'disabled'}> Select all${searching ? ' shown' : ''}</label>
           <button class="btn btn-primary btn-sm" data-action="renew-selected" data-key="renew-sel" ${selected.size ? '' : 'disabled'}>Renew selected${selected.size ? ` (${selected.size})` : ''}</button>
           <span class="q-sort">Sorted by end date, soonest first</span>
         </div>
         ${axis('admin')}
         ${group('soon', `Ends within ${CRITICAL_DAYS} days`, soon)}
         ${group('later', 'Later', later)}`
-      : `<div class="empty"><strong>The queue is clear</strong>Requests appear here when a customer clicks Request renewal. Licenses with no request are never queued.</div>`}
+      : searching ? '' : `<div class="empty"><strong>The queue is clear</strong>Requests appear here when a customer clicks Request renewal. Licenses with no request are never queued.</div>`}
 
       <details class="history" id="historyDetails" ${ui.historyOpen ? 'open' : ''}>
         <summary>${icon('chevron',16).replace('<svg','<svg class="chev"')}<h2>Processed requests</h2><span class="g-meta">${data.history.length}</span></summary>
@@ -1477,8 +1548,8 @@
     const err = login.error;
     return `
       <div class="start">
-        <h1 class="headline" data-key="start-title" tabindex="-1">Sign in to License Renewal Monitoring</h1>
-        <p class="lede">A clickable prototype of the workflow in the PDF. <strong>Licenses never renew on their own:</strong> a customer must request renewal, and only those requests reach the Admin Panel. Each account sees only its own side.</p>
+        <h1 class="headline" data-key="start-title" tabindex="-1">Sign in to the License Renewal Program</h1>
+        <p class="lede">A clickable prototype of the Microsoft 365 license renewal workflow. <strong>Licenses never renew on their own:</strong> a customer must request renewal, and only those requests reach the Admin Panel. Each account sees only its own side.</p>
         <div class="login">
           <form class="login-form" data-form="login" novalidate autocomplete="off">
             <div class="lf">
@@ -1511,7 +1582,7 @@
         </div>
         <div class="si-tour">
           <button class="btn btn-quiet" data-action="tour-start" data-key="tour-start">Start the guided walkthrough</button>
-          <p>Follows the PDF's flow, steps 1 to 4b, in about two minutes. It signs in with the demo accounts for you and starts from fresh sample data.</p>
+          <p>Shows the whole renewal workflow, from first reminder to renewed or ended, in about two minutes. It signs in with the demo accounts for you and starts from fresh sample data.</p>
         </div>
         <p class="si-note">Prototype sign-in: the demo accounts are stored in this page, so it shows how sign-in works but is not real security. In the live system, passwords are checked on a server. To watch both sides at once, open this page in two browser tabs and sign in as a customer in one and as Admin in the other: they stay in sync. All data is sample data and stays in this browser.</p>
       </div>`;
@@ -1557,7 +1628,7 @@
       text: () => `Request renewal for <strong>${esc(subPlan(T_REQ))}</strong>: ${subLicenses(T_REQ).length} licenses, ${subLicenses(T_REQ).length - assignedCount(subLicenses(T_REQ))} of them unassigned. Tick the ones to keep (try <strong>Only assigned</strong>) and send. The row locks as <strong>Sent to Admin</strong>; licenses left out end on their end date.`,
       done: () => reqHas(T_REQ, ['pending','completed']) },
     { id:'4a', area:'a4', title:'Renewed',
-      text: () => `Show me signs in as the <strong>Admin team</strong>. The bell counts the request and the queue tags it <strong>New</strong> and <strong>Pending Renewal</strong>, with the number of licenses; <strong>Renew License</strong> extends their end date, and the customer then sees <strong>Renewed</strong>.`,
+      text: () => `Show me signs in as the <strong>Admin team</strong>. The bell counts the request and the queue tags it <strong>New</strong> and <strong>Pending Renewal</strong>, with the number of licenses; <strong>Renew</strong> extends their end date, and the customer then sees <strong>Renewed</strong>.`,
       done: () => reqHas(T_REQ, ['completed']) },
     { id:'3b', area:'b3', title:'No Action',
       text: () => `<strong>${esc(subPlan(T_END))}</strong> has no request, so the Admin team is never asked to renew it: it does not appear in their queue.`,
@@ -1673,7 +1744,7 @@
     renderTabs();
     renderTour();
     pruneUndoToasts();
-    document.title = `${!ui.signedIn ? 'Sign in' : ui.view === 'admin' ? 'Renewal Requests Queue' : 'My Licenses'} — License Renewal Monitoring for Microsoft 365 (Prototype)`;
+    document.title = `${!ui.signedIn ? 'Sign in' : ui.view === 'admin' ? 'Renewal Requests Queue' : 'My Licenses'} — License Renewal Program for Microsoft 365 (Prototype)`;
     document.getElementById('app').innerHTML = !ui.signedIn ? renderStart() : ui.view === 'admin' ? renderAdmin() : renderCustomer();
     if (forms.request) syncRequestForm(true);
     if (forms.decline) syncDeclineForm(false);
@@ -1682,6 +1753,8 @@
       const el = document.querySelector(`[data-key="${key}"]`);
       if (el && !el.disabled) {
         el.focus({ preventScroll: true });
+        // A search box re-rendered while typing keeps its caret at the end of the text.
+        if (el.tagName === 'INPUT' && el.type === 'search') { const n = el.value.length; el.setSelectionRange(n, n); }
         const r = el.getBoundingClientRect();
         if (r.top < 0 || r.bottom > window.innerHeight) el.scrollIntoView({ block:'center', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
       }
@@ -1748,6 +1821,14 @@
     send.textContent = k ? `Send request for ${plural(k,'license')}` : 'Send request';
     const base = daysUntil(g.endDate) < 0 ? data.simDate : g.endDate;
     document.getElementById(`term-${id}-hint`).textContent = `If renewed, ${k === 1 ? 'it' : 'they'} would run to ${fmtDate(addMonths(base, TERMS[f.term].months))}.`;
+    // Ticked seats nobody uses cost the same to renew: say so (audit F-05). The default stays "All".
+    const freeNote = document.getElementById(`pick-free-${id}`);
+    if (freeNote) {
+      const kf = g.licenses.filter(l => !l.user && f.pick.has(l.id)).length;
+      freeNote.hidden = !kf;
+      document.getElementById(`pick-free-t-${id}`).textContent = kf
+        ? `${kf} of the ticked licenses ${kf === 1 ? 'is' : 'are'} unassigned: nobody uses ${kf === 1 ? 'it' : 'them'}, but ${kf === 1 ? 'it renews' : 'they renew'} at the same cost.` : '';
+    }
     const status = document.getElementById(`pick-status-${id}`);
     if (status) {
       const shown = g.licenses.filter(l => pickMatches(l, f)).length;
@@ -1837,6 +1918,9 @@
           // Acts only on the licenses the search and Show filter currently display.
           const shown = g.licenses.filter(l => pickMatches(l, f));
           shown.forEach(l => value === 'shown-on' ? f.pick.add(l.id) : f.pick.delete(l.id));
+        } else if (value === 'untick-free') {
+          g.licenses.forEach(l => { if (!l.user) f.pick.delete(l.id); });
+          pendingFocus = null; requestAnimationFrame(() => { const s = document.getElementById(`send-${g.key}`); if (s) s.focus(); });
         } else f.pick = new Set(g.licenses.filter(l => value === 'all' || (value === 'assigned' && l.user)).map(l => l.id));
         document.querySelectorAll('[data-pick]').forEach(cb => { cb.checked = f.pick.has(cb.dataset.pick); });
         syncPickFilter(); break;
@@ -1922,8 +2006,10 @@
         pendingFocus = notifOpen ? (first ? `notif-${first.id}` : 'bell') : 'bell';
         render(); break;
       }
+      case 'demo-toggle': demoOpen = !demoOpen; pendingFocus = 'demo-toggle'; render(); break;
+      case 'admin-q-clear': adminQ = ''; pendingFocus = 'admin-q'; render(); break;
       case 'notif-go': {
-        notifOpen = false;
+        notifOpen = false; adminQ = '';   // a search must not hide the request the bell jumps to
         batchLicenses(id).forEach(l => { l.request.seen = true; });
         pendingFocus = `renew-${id}`; commit(); spotlight(`[data-row="${id}"]`); break;
       }
@@ -1939,6 +2025,7 @@
     if (t.dataset.input === 'lg-email') login.email = t.value;
     if (t.dataset.input === 'reason' && forms.decline) { forms.decline.reason = t.value; syncDeclineForm(false); }
     if (t.dataset.input === 'pick-q' && forms.request) { forms.request.q = t.value; syncPickFilter(); }
+    if (t.dataset.input === 'admin-q') { adminQ = t.value; render(); }
   });
 
   document.addEventListener('submit', e => {
@@ -1953,7 +2040,7 @@
       syncRequestForm(); return;
     }
     if (t.dataset.select) {
-      if (t.dataset.select === 'all') { if (t.checked) pendingBatches().forEach(b => selected.add(b.rid)); else selected.clear(); }
+      if (t.dataset.select === 'all') { if (t.checked) visiblePending().forEach(b => selected.add(b.rid)); else selected.clear(); }
       else if (t.checked) selected.add(t.dataset.select); else selected.delete(t.dataset.select);
       render();
     }
@@ -1964,6 +2051,9 @@
     // Escape in a filled search field clears the search first; a second Escape closes the form.
     if (e.key === 'Escape' && forms.request && e.target.dataset && e.target.dataset.input === 'pick-q' && e.target.value) {
       e.preventDefault(); e.target.value = ''; forms.request.q = ''; syncPickFilter(); return;
+    }
+    if (e.key === 'Escape' && e.target.dataset && e.target.dataset.input === 'admin-q' && adminQ) {
+      e.preventDefault(); adminQ = ''; pendingFocus = 'admin-q'; render(); return;
     }
     if (e.key === 'Escape' && notifOpen) { e.preventDefault(); notifOpen = false; pendingFocus = 'bell'; render(); return; }
     if (e.key === 'Escape' && (forms.request || forms.decline || forms.bulk || forms.withdraw)) { e.preventDefault(); cancelForms(); return; }
