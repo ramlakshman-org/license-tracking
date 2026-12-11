@@ -80,8 +80,20 @@
   .tab:hover{color:var(--ink)}
   .tab[aria-pressed="true"],.tab.role{color:var(--ink);box-shadow:inset 0 -3px 0 var(--blue)}
   .tab.role:hover{color:var(--ink)}
-  .who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .acct-wrap{position:relative;display:flex;min-width:0}
+  button.who{display:flex;align-items:center;gap:6px;min-width:0;background:transparent;border:0;border-radius:4px;padding:6px 8px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+  button.who:hover,button.who[aria-expanded="true"]{background:#eef3fa}
+  button.who > svg{flex:none;color:var(--ink-2);transform:rotate(90deg);transition:transform .15s}
+  button.who[aria-expanded="true"] > svg{transform:rotate(-90deg)}
+  .who-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .who strong{color:var(--ink);font-size:14px}
+  .acct-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:250px;background:var(--sheet);border:1px solid var(--rule-strong);border-radius:6px;box-shadow:0 10px 28px rgba(22,32,46,.18);z-index:40;padding:4px 0;color:var(--ink)}
+  .acct-menu[hidden]{display:none}
+  .am-id{padding:10px 14px 12px;border-bottom:1px solid var(--rule);margin-bottom:4px;font-size:13px;color:var(--muted)}
+  .am-id strong{display:block;font-size:14px;color:var(--ink)}
+  .am-id span{overflow-wrap:anywhere}
+  .am-item{display:block;width:100%;text-align:left;background:transparent;border:0;padding:10px 14px;font-size:14px;font-weight:600;color:var(--ink)}
+  .am-item:hover{background:#eef3fa}
   .who-role{display:none}
   .tab-count{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--blue);color:#fff;font:600 12px/20px var(--num);text-align:center}
   .tab-count.zero{background:var(--rule);color:var(--ink-2)}
@@ -209,15 +221,23 @@
   .pw-toggle:hover{background:#eef3fa}
   .login-form .err{margin-top:-4px}
   .login-form .btn{height:40px;align-self:flex-start;padding:0 26px}
-  .accts{padding:26px 0 24px 36px;border-left:1px solid var(--rule);min-width:0}
-  .accts h2{font-size:17px;font-weight:600}
-  .accts .si-desc{margin-top:4px;font-size:14px}
-  .acct-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
-  .acct-table th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:6px 14px 6px 0;border-bottom:1px solid var(--rule-strong);white-space:nowrap}
-  .acct-table td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:middle}
-  .acct-table tr:last-child td{border-bottom:0}
-  .acct-table td:last-child{padding-right:0;text-align:right}
-  .acct-who{display:block;font-size:13px;color:var(--muted)}
+  .si-side{padding:26px 0 24px 36px;border-left:1px solid var(--rule);min-width:0}
+  .si-side h2{font-size:17px;font-weight:600}
+  .si-side .si-desc{margin-top:6px;font-size:14px}
+  .err a,.si-note a{color:inherit;text-decoration:underline}
+  .pw-form{max-width:380px;margin-top:22px;padding:0}
+  .pw-form .slip-actions{margin-top:4px}
+  .pw-form .btn{align-self:auto}
+  .pw-row{display:flex;gap:8px;align-items:center}
+  .pw-row input{flex:1;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+  .pw-row .btn{flex:none;height:40px}
+  .pw-note{display:flex;gap:6px;align-items:flex-start;margin:0;padding:10px 12px;background:#eef3fa;border-radius:4px;font-size:13px;color:var(--ink);max-width:92ch}
+  .pw-note svg{color:var(--blue);margin-top:2px;flex:none}
+  .pw-note code{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;background:var(--sheet);padding:1px 6px;border-radius:3px;margin-right:4px;user-select:all}
+  .hist .by{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
+  .users td.u-acts{text-align:right;white-space:nowrap}
+  .users td.u-acts .btn + .btn{margin-left:6px}
+  .tag-you{display:inline-block;vertical-align:1px;margin-left:4px;padding:1px 6px;border-radius:3px;background:var(--ground);color:var(--ink-2);font:700 11px/16px var(--text)}
   .mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:13px;color:var(--ink-2);overflow-wrap:anywhere}
   .si-tour{margin-top:28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   .si-tour p{color:var(--ink-2)}
@@ -449,7 +469,7 @@
     .c-row.no-act .c-act{display:none}
     .login{grid-template-columns:1fr}
     .login-form{padding:22px 0;max-width:420px}
-    .accts{padding:22px 0;border-left:0;border-top:1px solid var(--rule)}
+    .si-side{padding:22px 0;border-left:0;border-top:1px solid var(--rule)}
   }
   @media (max-width:720px){
     .top-inner{flex-wrap:wrap;padding:10px 16px 0;gap:10px 12px}
@@ -478,10 +498,12 @@
     .scale span.end,.scale span.minor{display:none}
     .demo-actions button{padding:5px 10px;min-height:40px}
     .g-head .btn{min-height:44px}
-    .picker .who{flex:1;min-width:0}
+    .picker .acct-wrap{flex:1;min-width:0;position:static}
+    .picker button.who{flex:1;padding:4px 6px 4px 0}
     /* Phone header (audit F-12): no one-tab row; the panel name and the full account name sit beside Sign out. */
     .tabs{display:none}
-    .who{white-space:normal;line-height:1.3}
+    .who-t{white-space:normal;line-height:1.3}
+    .acct-menu{left:auto;right:0;top:calc(100% + 4px)}
     .who-role{display:block;font-size:12px;font-weight:600;color:var(--blue);letter-spacing:.01em}
     .who-lbl{display:none}
     .picker{padding-top:2px;border-top:1px solid var(--rule)}
@@ -515,12 +537,6 @@
     .toasts{left:12px;right:12px;bottom:auto;top:12px;transform:none;width:auto}
     .login{margin-top:22px}
     .login-form .btn{align-self:stretch}
-    .acct-table thead{display:none}
-    .acct-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;padding:10px 0;border-bottom:1px solid var(--rule)}
-    .acct-table tr:last-child{border-bottom:0}
-    .acct-table td{display:block;border:0;padding:1px 0}
-    .acct-table td:last-child{grid-column:2;grid-row:1 / span 3;align-self:center}
-    .acct-table .btn{min-height:40px}
     .lic-list,.lic-grid{grid-template-columns:1fr}
     .pick{flex:none;width:100%}
     /* Phone request form (audit F-03): term first, the checklist grows with the page instead of a
@@ -550,6 +566,8 @@
   /* ---------- Preview v2: Customers, one page per customer, add / import, emails and offers ---------- */
   /* Admin header has two tabs and a bell: make room before the tabs move to their own row at 980px. */
   @media (max-width:1200px){ body.is-admin .program{display:none} body.is-admin .who-lbl{display:none} body.is-admin .tabs{margin-left:20px;gap:20px} }
+  .tq-short{display:none}
+  @media (max-width:400px){ .tq-long{display:none} .tq-short{display:inline} body.is-admin .tabs{gap:14px} }
   @media (max-width:360px){ .wordmark{font-size:15px} .v2-flag{padding:2px 5px;letter-spacing:.02em} }
   .hist .outcome.imp-warn{display:flex;margin-top:3px;white-space:normal}
   .cl-more{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0;color:var(--muted);font-size:13px}
@@ -740,15 +758,68 @@
     { id: 'kestrel',    name: 'Kestrel Design Studio', domain: 'kestrel.example',      contact:'Mia Novak',  email:'mia.novak@kestrel.example',      type:'Reseller', period:'1m', remind:[14,7,3], added:'2026-01-19' }
   ];
 
-  // Prototype sign-in. These demo accounts live in the page, so this shows the flow but is not security:
-  // the live system checks passwords on a server.
-  const ACCOUNTS = [
-    { email:'admin@renewals.example',        password:'Admin#2026',      role:'admin',    name:'Admin team' },
-    { email:'dana.ortiz@brightline.example', password:'Brightline#2026', role:'customer', name:'Dana Ortiz', customerId:'brightline' },
-    { email:'sam.patel@harborhealth.example',password:'Harbor#2026',     role:'customer', name:'Sam Patel',  customerId:'harbor' },
-    { email:'mia.novak@kestrel.example',     password:'Kestrel#2026',    role:'customer', name:'Mia Novak',  customerId:'kestrel' }
+  // Two sign-in pages from one file: /v2/ is the Customer Portal and /v2/admin/ the Admin Panel. Each page
+  // signs in only its own kind of account.
+  const PORTAL = /\/admin(\/|\/index\.html)?$/i.test(location.pathname) ? 'admin' : 'customer';
+  const OTHER_URL = location.protocol === 'file:' ? (PORTAL === 'admin' ? '../index.html' : 'admin/index.html') : (PORTAL === 'admin' ? '../' : 'admin/');
+
+  // Prototype sign-in: every login has its own email and password, kept in this browser with the password stored
+  // only as a salted SHA-256 hash. It shows the flow but is not security: the live system checks passwords on a server.
+  // The demo sign-ins below start the sample data; admins add, reset and switch off logins in the app.
+  const SEED_USERS = [
+    { id:'u-alex',  role:'admin',    login:'alex.morgan@renewals.example',   pw:'Alex#2026',       name:'Alex Morgan' },
+    { id:'u-priya', role:'admin',    login:'priya.nair@renewals.example',    pw:'Priya#2026',      name:'Priya Nair' },
+    { id:'u-dana',  role:'customer', login:'dana.ortiz@brightline.example',  pw:'Brightline#2026', name:'Dana Ortiz', customerId:'brightline' },
+    { id:'u-sam',   role:'customer', login:'sam.patel@harborhealth.example', pw:'Harbor#2026',     name:'Sam Patel',  customerId:'harbor' },
+    { id:'u-mia',   role:'customer', login:'mia.novak@kestrel.example',      pw:'Kestrel#2026',    name:'Mia Novak',  customerId:'kestrel' }
   ];
-  const findAccount = email => ACCOUNTS.find(a => a.email === String(email || '').trim().toLowerCase());
+
+  // SHA-256 (FIPS 180-4), synchronous so it also works from a file on disk.
+  function sha256(str){
+    const isP = n => { for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; };
+    const H = [], K = [];
+    for (let n = 2; K.length < 64; n++) if (isP(n)) { if (H.length < 8) H.push(Math.pow(n, 1/2) * 4294967296 | 0); K.push(Math.pow(n, 1/3) * 4294967296 | 0); }
+    const b = Array.from(new TextEncoder().encode(str)), bits = b.length * 8;
+    b.push(0x80); while (b.length % 64 !== 56) b.push(0);
+    for (let i = 7; i >= 0; i--) b.push(i >= 4 ? 0 : (bits >>> (i * 8)) & 255);
+    const w = new Array(64), rot = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let o = 0; o < b.length; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = (b[o+4*i] << 24) | (b[o+4*i+1] << 16) | (b[o+4*i+2] << 8) | b[o+4*i+3];
+      for (let i = 16; i < 64; i++) {
+        const s0 = rot(w[i-15], 7) ^ rot(w[i-15], 18) ^ (w[i-15] >>> 3), s1 = rot(w[i-2], 17) ^ rot(w[i-2], 19) ^ (w[i-2] >>> 10);
+        w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+      }
+      let [a, bb, c, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        const t1 = (h + (rot(e,6) ^ rot(e,11) ^ rot(e,25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+        const t2 = ((rot(a,2) ^ rot(a,13) ^ rot(a,22)) + ((a & bb) ^ (a & c) ^ (bb & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+      }
+      [a, bb, c, d, e, f, g, h].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+    }
+    return H.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+  const randWords = n => { const a = new Uint32Array(n); crypto.getRandomValues(a); return Array.from(a); };
+  const pwHash = (salt, pw) => sha256(`${salt}:${pw}`);
+  function setPassword(u, pw, mustChange){ u.salt = randWords(2).map(x => x.toString(16).padStart(8, '0')).join(''); u.hash = pwHash(u.salt, pw); u.mustChange = !!mustChange; }
+  const pwOk = (u, pw) => !!u && u.hash === pwHash(u.salt, pw);
+  const pwProblem = pw => !pw ? 'Enter a password.' : pw.length < 8 ? 'Use at least 8 characters.' : !/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw) ? 'Use at least one letter and one number.' : '';
+  function suggestPassword(){
+    const abc = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    for (;;) { const p = randWords(10).map(x => abc[x % abc.length]).join(''); if (!pwProblem(p)) return p; }
+  }
+  function seedUsers(){
+    return SEED_USERS.map(x => {
+      const u = { id:x.id, role:x.role, login:x.login, name:x.name, active:true, created:'2026-01-05T09:00', lastIn:null };
+      if (x.customerId) u.customerId = x.customerId;
+      setPassword(u, x.pw, false); return u;
+    });
+  }
+  const normLogin = v => String(v || '').trim().toLowerCase();
+  const findUser = v => data.users.find(u => u.login === normLogin(v));
+  const userById = id => data.users.find(u => u.id === id);
+  // The signed-in login, if it may still be signed in on this page.
+  const curUser = () => { const u = ui.signedIn && userById(ui.account); return u && u.active && !u.mustChange && u.role === PORTAL ? u : null; };
 
   const FIRST = ['Aisha','Ben','Carla','Dev','Elena','Farid','Grace','Hiro','Ines','Jonas','Kavya','Liam','Maya','Noah','Olga','Pedro','Quinn','Rosa','Sam','Tara','Umar','Vera','Wes','Ximena','Yusuf','Zoe'];
   const LAST = ['Ahmed','Brooks','Chen','Diaz','Evans','Fischer','Gupta','Hughes','Iyer','Jensen','Kim','Lopez','Mensah','Novak','Okafor','Patel','Reyes','Silva','Tanaka','Varga','Walsh','Young'];
@@ -804,12 +875,13 @@
       simDate: START_DATE,
       customers: JSON.parse(JSON.stringify(CUSTOMERS)),
       emails: [],
+      users: seedUsers(),
       licenses,
       history: [
-        { uid:'h-kd3002', rid:'KD-3002-seed', customerId:'kestrel', plan:'Microsoft 365 Business Standard', count:8, outcome:'declined', at:'2026-12-03T16:45',
+        { uid:'h-kd3002', rid:'KD-3002-seed', customerId:'kestrel', plan:'Microsoft 365 Business Standard', count:8, outcome:'declined', at:'2026-12-03T16:45', by:'Priya Nair',
           reason:'Your agreement covers 6 Business Standard licenses, not 8. Leave out the 2 you no longer need and send a new request.' },
         { uid:'h-bl1007', rid:'BL-1007-seed', customerId:'brightline', plan:'Microsoft 365 Business Premium', count:30, outcome:'renewed', at:'2026-11-20T09:30',
-          previousEndDate:'2026-11-28', newEndDate:'2027-11-28', term:'1y' }
+          previousEndDate:'2026-11-28', newEndDate:'2027-11-28', term:'1y', by:'Alex Morgan' }
       ]
     };
     sendDueReminders(d, addDays(START_DATE, -30), START_DATE);
@@ -919,15 +991,20 @@
   let data = load();
   let ui = loadUI();
   if (!ui.tour || !Array.isArray(ui.tour.seen)) ui.tour = { open:false, cur:'1', seen:[] };
-  // A saved sign-in must still match a demo account; the role and customer always come from the account.
-  (function checkSession(){
-    const a = ui.signedIn && findAccount(ui.account);
-    if (!a) { ui.signedIn = false; ui.account = null; return; }
-    ui.view = a.role; if (a.customerId) ui.customerId = a.customerId;
-  })();
+  // A saved sign-in must still be an active login of this page's kind; the side and customer always come from it.
+  function checkSession(){
+    ui.view = PORTAL;
+    const u = curUser();
+    if (!u) { ui.signedIn = false; ui.account = null; ui.pwOpen = false; return false; }
+    if (u.customerId) ui.customerId = u.customerId;
+    return true;
+  }
+  checkSession();
 
   // Transient interface state (not saved)
-  let forms = { request:null, bulk:false, decline:null }; // request:{key,pick:Set,term,tried} · decline:{id,reason}
+  let forms = { request:null, bulk:false, decline:null }; // request:{key,pick:Set,term,tried} · decline:{id,reason} · user:{role,cid,name,login,pw,tried}
+  let pwNotice = null;          // admin: a first password just set, shown once in the list {uid,pw,isNew}
+  let pwForm = { err:{} };      // Change password page errors
   const selected = new Set();   // admin: request ids (rids) ticked for "Renew selected"
   const undos = new Map();      // admin: rid -> { snapshot:[licenses], uid, until }
   const keepVisible = new Set();// customer: licenses just acted on stay visible under a filter
@@ -941,6 +1018,7 @@
     (d.history || (d.history = [])).forEach((h, i) => { if (!h.uid) h.uid = `h-${h.rid}-${i}`; });
     if (!Array.isArray(d.customers)) d.customers = JSON.parse(JSON.stringify(CUSTOMERS));
     if (!Array.isArray(d.emails)) d.emails = [];
+    if (!Array.isArray(d.users)) d.users = seedUsers();
     return d;
   }
   function load(){
@@ -970,6 +1048,7 @@
   const subLicenses = sub => data.licenses.filter(l => l.sub === sub);
   const subPlan = sub => (data.licenses.find(l => l.sub === sub) || {}).plan || sub;
   let notifOpen = false;
+  let acctOpen = false;         // the menu under the signed-in name: Change password, Sign out
   let resetAsk = false;   // "Reset Demo Data" waits for a second, explicit click before wiping every request
   let adminQ = '';        // Admin queue search text (this tab only)
   let demoOpen = false;   // phone: demo controls folded behind one button
@@ -1107,7 +1186,7 @@
     });
     const uid = `h-${rid}-${Date.now()}`;
     data.history.unshift({ uid, rid, customerId:list[0].customerId, plan:list[0].plan, count:list.length, outcome:'renewed', at,
-      previousEndDate:prev, newEndDate:newEnd, term:r0.term });
+      previousEndDate:prev, newEndDate:newEnd, term:r0.term, by:(curUser() || {}).name });
     undos.set(rid, { snapshot, uid, until: Date.now() + UNDO_MS });
     motion.push({ id:rid, type:'slide', fromP: pctOf(daysUntil(prev)) });
     selected.delete(rid);
@@ -1191,7 +1270,7 @@
     const next = order[order.indexOf(rid) + 1] || order[order.indexOf(rid) - 1];
     const at = nowStamp();
     list.forEach(l => { l.request.status = 'declined'; l.request.reason = reason; l.request.processedAt = at; });
-    data.history.unshift({ uid:`h-${rid}-${Date.now()}`, rid, customerId:list[0].customerId, plan:list[0].plan, count:list.length, outcome:'declined', at, reason });
+    data.history.unshift({ uid:`h-${rid}-${Date.now()}`, rid, customerId:list[0].customerId, plan:list[0].plan, count:list.length, outcome:'declined', at, reason, by:(curUser() || {}).name });
     selected.delete(rid);
     forms.decline = null;
     pendingFocus = next ? `renew-${next}` : 'queue-title';
@@ -1204,7 +1283,7 @@
      ==================================================================== */
   function clearTransient(){
     forms = { request:null, bulk:false, decline:null };
-    adminQ = ''; demoOpen = false; resetAsk = false; custQ = ''; custF = 'all'; importRows = null; addDraft = null;
+    pwNotice = null; adminQ = ''; demoOpen = false; resetAsk = false; custQ = ''; custF = 'all'; importRows = null; addDraft = null;
     selected.clear(); undos.clear(); keepVisible.clear(); expanded.clear();
   }
 
@@ -1378,18 +1457,25 @@
 
   function renderTabs(){
     if (!ui.signedIn) { document.getElementById('tabs').innerHTML = ''; document.getElementById('picker').innerHTML = ''; return; }
-    const a = findAccount(ui.account) || {};
+    const a = curUser() || {};
     // Each account sees only its own side: the header names the panel, it does not switch it.
-    const ap = ui.adminPage || 'queue', nq = pendingBatches().length;
+    const ap = ui.pwOpen ? '' : ui.adminPage || 'queue', nq = pendingBatches().length;
     document.getElementById('tabs').innerHTML = ui.view === 'admin'
-      ? `<button class="tab" data-action="admin-page" data-value="queue" data-key="tab-queue" aria-pressed="${ap === 'queue'}">Renewal requests<span class="tab-count${nq ? '' : ' zero'}">${nq}</span></button>
-         <button class="tab" data-action="admin-page" data-value="customers" data-key="tab-customers" aria-pressed="${ap !== 'queue'}">Customers<span class="tab-count zero">${fmtN(data.customers.length)}</span></button>`
+      ? `<button class="tab" data-action="admin-page" data-value="queue" data-key="tab-queue" aria-pressed="${ap === 'queue'}"><span class="tq-long">Renewal requests</span><span class="tq-short">Requests</span><span class="tab-count${nq ? '' : ' zero'}">${nq}</span></button>
+         <button class="tab" data-action="admin-page" data-value="customers" data-key="tab-customers" aria-pressed="${['customers','customer','add'].includes(ap)}">Customers<span class="tab-count zero">${fmtN(data.customers.length)}</span></button>
+         <button class="tab" data-action="admin-page" data-value="team" data-key="tab-team" aria-pressed="${ap === 'team'}">Team</button>`
       : `<span class="tab role" data-key="role">Customer Portal</span>`;
     document.getElementById('picker').innerHTML = `
       ${ui.view === 'admin' ? bell() : ''}
-      <span class="who" title="${esc(a.email || '')}"><span class="who-role">${ui.view === 'admin' ? 'Admin Panel' : 'Customer Portal'}</span><span class="who-lbl">Signed in as </span><strong>${ui.view === 'admin' ? 'Admin team'
-        : `<span class="who-name">${esc(a.name || '')}</span><span class="who-sep">, </span><span class="who-org">${esc(customerName(ui.customerId))}</span>`}</strong></span>
-      <button class="btn btn-quiet btn-sm" data-action="sign-out" data-key="sign-out">Sign out</button>`;
+      <span class="acct-wrap">
+        <button class="who" data-action="acct-toggle" data-key="acct" aria-expanded="${acctOpen}" aria-controls="acct-menu" title="${esc(a.login || '')}"><span class="who-t"><span class="who-role">${ui.view === 'admin' ? 'Admin Panel' : 'Customer Portal'}</span><span class="who-lbl">Signed in as </span><strong>${ui.view === 'admin' ? `<span class="who-name">${esc(a.name || '')}</span>`
+          : `<span class="who-name">${esc(a.name || '')}</span><span class="who-sep">, </span><span class="who-org">${esc(customerName(ui.customerId))}</span>`}</strong></span>${icon('chevron',14)}</button>
+        <div class="acct-menu" id="acct-menu" ${acctOpen ? '' : 'hidden'}>
+          <p class="am-id"><strong>${esc(a.name || '')}</strong><span>${esc(a.login || '')}</span></p>
+          <button class="am-item" data-action="open-pw" data-key="open-pw">Change password</button>
+          <button class="am-item" data-action="sign-out" data-key="sign-out">Sign out</button>
+        </div>
+      </span>`;
   }
 
   // Admin notifications: the bell counts requests Admin has not read; its list holds every waiting request, newest first.
@@ -1800,7 +1886,7 @@
         <td class="when">${fmtStamp(h.at)}</td>
         <td>${esc(customerName(h.customerId))}</td>
         <td>${esc(h.plan)} · ${plural(h.count,'license')}</td>
-        <td><span class="outcome t-${out[0]}">${icon(out[1],14)} ${out[2]}</span></td>
+        <td><span class="outcome t-${out[0]}">${icon(out[1],14)} ${out[2]}</span>${byLine(h)}</td>
         <td>${detail}</td>
       </tr>`;
     }).join('');
@@ -1891,7 +1977,70 @@
     if (p === 'customer') { const c = findCust(ui.adminCust); if (c) return renderCustPage(c); ui.adminPage = 'customers'; return renderCustList(); }
     if (p === 'customers') return renderCustList();
     if (p === 'add') return renderAddCust();
+    if (p === 'team') return renderTeam();
     return renderAdmin();
+  }
+
+  /* ---------- Logins: Team page, customer sign-ins, passwords ---------- */
+  const userStatus = u => !u.active ? ['muted','Switched off'] : u.mustChange ? ['amber','Waiting for first sign-in'] : ['green','Active'];
+  function userTable(list){
+    const me = curUser() || {};
+    return `<table class="hist users"><thead><tr><th>Name</th><th>Sign-in email</th><th>Status</th><th>Last sign-in</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${list.map(u => {
+      const st = userStatus(u), self = u.id === me.id;
+      const note = pwNotice && pwNotice.uid === u.id ? `<tr class="pw-note-row"><td colspan="5"><p class="pw-note" role="status">${icon('info',14)}<span>${pwNotice.isNew ? 'First password' : 'New first password'} for ${esc(u.name)}: <code data-key="pw-shown">${esc(pwNotice.pw)}</code> It is shown only now. Give it to them by phone or in person, not in the same email as the sign-in. They choose their own password when they sign in.</span></p></td></tr>` : '';
+      return `<tr data-user="${u.id}"><td data-l="Name"><strong>${esc(u.name)}</strong>${self ? ' <span class="tag-you">You</span>' : ''}</td><td data-l="Email" class="mono">${esc(u.login)}</td>
+        <td data-l="Status"><span class="outcome t-${st[0]}">${st[1]}</span></td><td data-l="Last sign-in" class="when">${u.lastIn ? fmtStamp(u.lastIn) : 'Never'}</td>
+        <td class="u-acts">${self ? '' : `<button class="btn btn-quiet btn-sm" data-action="reset-pw" data-id="${u.id}" data-key="reset-${u.id}" ${u.active ? '' : 'disabled'}>Reset password</button>
+          <button class="btn btn-quiet btn-sm" data-action="toggle-user" data-id="${u.id}" data-key="toggle-${u.id}">${u.active ? 'Switch off' : 'Switch on'}</button>`}</td></tr>${note}`;
+    }).join('')}</tbody></table>`;
+  }
+  function userErrors(f){
+    const e = {};
+    if (!f.name || f.name.trim().length < 2) e.name = 'Enter their full name.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(f.login || '').trim())) e.login = 'Enter an email address like name@company.example.';
+    else if (findUser(f.login)) e.login = 'Another sign-in already uses this email.';
+    const p = pwProblem(f.pw || ''); if (p) e.pw = p;
+    return e;
+  }
+  function userForm(){
+    const f = forms.user, er = f.tried ? userErrors(f) : {}, admin = f.role === 'admin';
+    const fld = (k, label, type, hint) => `<div class="fld"><label class="field-label" for="uf-${k}">${label}</label>
+      ${k === 'pw' ? '<span class="pw-row">' : ''}<input id="uf-${k}" type="${type}" data-input="uf-${k}" data-key="uf-${k}" value="${esc(f[k] || '')}" spellcheck="false" autocomplete="off" ${er[k] ? 'aria-invalid="true"' : ''} aria-describedby="uf-${k}-err${hint ? ` uf-${k}-hint` : ''}">${k === 'pw' ? `<button type="button" class="btn btn-quiet btn-sm" data-action="suggest-pw" data-key="uf-suggest">Suggest one</button></span>` : ''}
+      ${hint ? `<p class="hint" id="uf-${k}-hint">${hint}</p>` : ''}<p class="err" id="uf-${k}-err" ${er[k] ? '' : 'hidden'}>${er[k] || ''}</p></div>`;
+    return `<div class="slip" id="user-form" role="group" aria-labelledby="uf-title"><h3 class="slip-title" id="uf-title">${icon('info')}${admin ? 'Add an admin' : `Create a sign-in · ${esc(customerName(f.cid))}`}</h3>
+      <div class="form-grid">
+        ${fld('name', 'Full name', 'text')}
+        ${fld('login', 'Sign-in email', 'email', admin ? 'They sign in on the Admin Panel page with this email.' : 'They sign in on the Customer Portal page with this email.')}
+        ${fld('pw', 'First password', 'text', 'At least 8 characters, with a letter and a number. They must choose their own the first time they sign in.')}
+      </div>
+      <div class="slip-actions"><button class="btn btn-primary" data-action="save-user" data-key="uf-save">${admin ? 'Add admin' : 'Create sign-in'}</button><button class="btn btn-quiet" data-action="cancel-form" data-key="uf-cancel">Cancel</button></div></div>`;
+  }
+  function renderTeam(){
+    const admins = data.users.filter(u => u.role === 'admin'), uf = forms.user && forms.user.role === 'admin';
+    return `
+      <div class="page-top"><div><h1 class="headline" data-key="tab-team-title" tabindex="-1">Admin team</h1>
+        <p class="lede">Everyone at CloudSwift who works on renewals signs in with their own email and password. Processed requests show who renewed or declined them.</p></div>
+        <div class="acts"><button class="btn btn-primary" data-action="open-user" data-value="admin" data-key="open-admin" aria-expanded="${uf}">Add admin</button></div></div>
+      ${uf ? userForm() : ''}
+      <section class="group" aria-labelledby="team-h"><div class="g-head"><h2 id="team-h">Admins</h2><span class="g-meta">${admins.filter(u => u.active).length} active</span></div>${userTable(admins)}</section>`;
+  }
+  function custLogins(c){
+    const list = data.users.filter(u => u.customerId === c.id), uf = forms.user && forms.user.cid === c.id;
+    return `<section class="group" aria-labelledby="cp-login"><div class="g-head"><h2 id="cp-login">Customer Portal sign-in</h2><span class="g-meta">${list.length ? plural(list.length,'person') .replace('persons','people') : 'none yet'}</span>
+        <button class="btn btn-quiet btn-sm" data-action="open-user" data-value="customer" data-key="open-login" aria-expanded="${uf}">Create sign-in</button></div>
+      ${uf ? userForm() : ''}
+      ${list.length ? userTable(list) : `<div class="empty"><strong>No sign-in yet</strong>${esc(c.contact || 'The customer')} cannot request renewals until you create a sign-in. Reminder emails still go out.</div>`}</section>`;
+  }
+  function renderPwPage(){
+    const f = pwForm, u = curUser() || {};
+    const fld = (k, label, auto) => `<div class="lf"><label for="pw-${k}">${label}</label><input id="pw-${k}" type="password" data-key="pw-${k}" autocomplete="${auto}" ${f.err[k] ? 'aria-invalid="true"' : ''} aria-describedby="pw-${k}-err"><p class="err" id="pw-${k}-err" ${f.err[k] ? '' : 'hidden'}>${f.err[k] || ''}</p></div>`;
+    return `<div class="start">
+      <h1 class="headline" data-key="pw-title" tabindex="-1">Change your password</h1>
+      <p class="lede">For ${esc(u.login || '')}. Use at least 8 characters, with a letter and a number.</p>
+      <form class="login-form pw-form" data-form="pwchange" novalidate autocomplete="off">
+        ${fld('cur', 'Current password', 'current-password')}${fld('new', 'New password', 'new-password')}${fld('again', 'New password again', 'new-password')}
+        <div class="slip-actions"><button class="btn btn-primary" type="submit" data-key="pw-save">Change password</button><button type="button" class="btn btn-quiet" data-action="close-pw" data-key="pw-cancel">Cancel</button></div>
+      </form></div>`;
   }
 
   /* ---------- Customers list ---------- */
@@ -2003,12 +2152,13 @@
     return e;
   }
 
+  const byLine = h => h.by ? `<span class="by">by ${esc(h.by)}</span>` : '';
   function histTable(list){
     return list.length ? `<table class="hist"><thead><tr><th>Processed</th><th>License</th><th>Outcome</th><th>Details</th></tr></thead><tbody>${list.map(h => {
       const renewed = h.outcome === 'renewed', withdrawn = h.outcome === 'withdrawn';
       const out = renewed ? ['green','check','Renewed'] : withdrawn ? ['muted','undo','Withdrawn'] : ['red','x','Declined'];
       const detail = renewed ? `${fmtDate(h.previousEndDate)} → <strong>${fmtDate(h.newEndDate)}</strong>${h.term ? ` · ${TERMS[h.term].label}` : ''}` : withdrawn ? 'The customer withdrew the request.' : esc(h.reason);
-      return `<tr><td class="when">${fmtStamp(h.at)}</td><td>${esc(h.plan)} · ${plural(h.count,'license')}</td><td><span class="outcome t-${out[0]}">${icon(out[1],14)} ${out[2]}</span></td><td>${detail}</td></tr>`;
+      return `<tr><td class="when">${fmtStamp(h.at)}</td><td>${esc(h.plan)} · ${plural(h.count,'license')}</td><td><span class="outcome t-${out[0]}">${icon(out[1],14)} ${out[2]}</span>${byLine(h)}</td><td>${detail}</td></tr>`;
     }).join('')}</tbody></table>` : `<div class="empty">Nothing processed yet.</div>`;
   }
 
@@ -2083,6 +2233,7 @@
       <section class="group" aria-labelledby="cp-lic"><div class="g-head"><h2 id="cp-lic">Licenses</h2><span class="g-meta">${plural(groups.length,'group')} · soonest end date first</span><button class="btn btn-quiet btn-sm" data-action="go-add" data-value="import" data-key="cp-import">${icon('upload',14)} Import more</button></div>${licTable}</section>
       <section class="group" aria-labelledby="cp-mail"><div class="g-head"><h2 id="cp-mail">Emails sent</h2><span class="g-meta">${s.mails.length}</span></div>${mailRows}</section>
       <section class="group" aria-labelledby="cp-hist"><div class="g-head"><h2 id="cp-hist">Processed requests</h2><span class="g-meta">${data.history.filter(h => h.customerId === c.id).length}</span></div>${histTable(data.history.filter(h => h.customerId === c.id))}</section>
+      ${custLogins(c)}
       <section class="group" aria-labelledby="cp-set"><div class="g-head"><h2 id="cp-set">Renewal settings</h2><span class="g-meta">for ${esc(c.name)} only</span></div>${settings}</section>`;
   }
 
@@ -2386,11 +2537,14 @@
      Sign-in start screen
      ==================================================================== */
   function renderStart(){
-    const err = login.error;
+    if (login.change) return renderFirstPw();
+    const err = login.error, admin = PORTAL === 'admin';
     return `
       <div class="start">
-        <h1 class="headline" data-key="start-title" tabindex="-1">Sign in to the License Renewal Program</h1>
-        <p class="lede">A clickable prototype of the Microsoft 365 license renewal workflow. <strong>Licenses never renew on their own:</strong> a customer must request renewal, and only those requests reach the Admin Panel. Each account sees only its own side.</p>
+        <h1 class="headline" data-key="start-title" tabindex="-1">${admin ? 'Sign in to the Admin Panel' : 'Sign in to the Customer Portal'}</h1>
+        <p class="lede">${admin
+          ? 'For CloudSwift staff: renewal requests, customers and reminders. Sign in with your own email and password.'
+          : 'See which of your Microsoft 365 licenses are ending and ask CloudSwift to renew the ones you want to keep. <strong>Licenses never renew on their own.</strong>'}</p>
         <div class="login">
           <form class="login-form" data-form="login" novalidate autocomplete="off">
             <div class="lf">
@@ -2404,50 +2558,91 @@
                 <button type="button" class="pw-toggle" data-action="pw-toggle" data-key="pw-toggle" aria-pressed="false" aria-controls="lgPass">Show</button>
               </span>
             </div>
-            <p class="err" id="lgErr" ${err ? '' : 'hidden'}>${esc(err)}</p>
+            <p class="err" id="lgErr" ${err ? '' : 'hidden'}>${err}</p>
             <button class="btn btn-primary" type="submit" data-key="lg-go">Sign in</button>
           </form>
-          <section class="accts" aria-labelledby="acctsTitle">
-            <h2 id="acctsTitle">Demo accounts</h2>
-            <p class="si-desc">Choose <strong>Use</strong> to fill in the form, then sign in.</p>
-            <table class="acct-table">
-              <thead><tr><th>Opens</th><th>Email</th><th>Password</th><th><span class="sr-only">Fill in</span></th></tr></thead>
-              <tbody>${ACCOUNTS.map((a, i) => `<tr>
-                <td><strong>${a.role === 'admin' ? 'Admin Panel' : 'Customer Portal'}</strong><span class="acct-who">${a.role === 'admin' ? 'Admin team' : `${esc(a.name)}, ${esc(customerName(a.customerId))}`}</span></td>
-                <td class="mono">${esc(a.email)}</td>
-                <td class="mono">${esc(a.password)}</td>
-                <td><button type="button" class="btn btn-quiet btn-sm" data-action="use-account" data-value="${esc(a.email)}" data-key="use-${i}">Use<span class="sr-only"> ${esc(a.email)}</span></button></td>
-              </tr>`).join('')}</tbody>
-            </table>
+          <section class="si-side" aria-labelledby="siSide">
+            <h2 id="siSide">${admin ? 'New to the team?' : 'First time here?'}</h2>
+            <p class="si-desc">${admin
+              ? 'Another admin adds you on the Team page and gives you a first password. You choose your own password the first time you sign in.'
+              : 'CloudSwift creates your sign-in and gives you a first password. You choose your own password the first time you sign in.'}</p>
+            <p class="si-desc">Forgot your password? Ask ${admin ? 'another admin' : 'CloudSwift'} to reset it.</p>
           </section>
         </div>
         <div class="si-tour">
           <button class="btn btn-quiet" data-action="tour-start" data-key="tour-start">Start the guided walkthrough</button>
-          <p>Shows the whole renewal workflow, from first reminder to renewed or ended, in about two minutes. It signs in with the demo accounts for you and starts from fresh sample data.</p>
+          <p>Shows the whole renewal workflow, from first reminder to renewed or ended, in about two minutes. It signs in with the demo sign-ins for you, moves between the customer and admin pages, and starts from fresh sample data.</p>
         </div>
-        <p class="si-note">Prototype sign-in: the demo accounts are stored in this page, so it shows how sign-in works but is not real security. In the live system, passwords are checked on a server. To watch both sides at once, open this page in two browser tabs and sign in as a customer in one and as Admin in the other: they stay in sync. All data is sample data and stays in this browser.</p>
+        <p class="si-note">Prototype sign-in: logins are kept in this browser, with passwords stored only as hashes. It shows how sign-in works but is not real security; in the live system passwords are checked on a server. The demo sign-ins are listed in the README. ${admin
+          ? `Customers sign in on the <a href="${OTHER_URL}" data-key="go-other">Customer Portal page</a>.`
+          : `CloudSwift staff sign in on the <a href="${OTHER_URL}" data-key="go-other">Admin Panel page</a>.`} All data is sample data and stays in this browser.</p>
       </div>`;
+  }
+  // First sign-in, or after a reset: the person replaces the first password before going in.
+  function renderFirstPw(){
+    const u = userById(login.change) || {}, e = login.pwErr || {};
+    const fld = (k, label) => `<div class="lf"><label for="fp-${k}">${label}</label><input id="fp-${k}" type="password" data-key="fp-${k}" autocomplete="new-password" ${e[k] ? 'aria-invalid="true"' : ''} aria-describedby="fp-${k}-err"><p class="err" id="fp-${k}-err" ${e[k] ? '' : 'hidden'}>${e[k] || ''}</p></div>`;
+    return `<div class="start">
+      <h1 class="headline" data-key="fp-title" tabindex="-1">Choose your own password</h1>
+      <p class="lede">Welcome, ${esc(u.name || '')}. You signed in with a first password from ${PORTAL === 'admin' ? 'another admin' : 'CloudSwift'}. Choose a password only you know: at least 8 characters, with a letter and a number.</p>
+      <form class="login-form pw-form" data-form="pwset" novalidate autocomplete="off">
+        ${fld('new', 'New password')}${fld('again', 'New password again')}
+        <div class="slip-actions"><button class="btn btn-primary" type="submit" data-key="fp-save">Save and sign in</button><button type="button" class="btn btn-quiet" data-action="fp-cancel" data-key="fp-cancel">Cancel</button></div>
+      </form></div>`;
   }
 
   // Pop-up messages belong to the account that caused them: none may carry over to the next sign-in.
   function clearToasts(){ const box = document.getElementById('toasts'); if (box) box.replaceChildren(); }
-  function signIn(a){
-    if (!ui.signedIn || ui.account !== a.email) clearToasts();
-    ui.signedIn = true; ui.account = a.email; ui.view = a.role; ui.filter = 'all'; ui.adminPage = 'queue'; ui.adminCust = null;
-    if (a.customerId) ui.customerId = a.customerId;
-    login = { email:'', error:'' };
+  function signIn(u){
+    if (!ui.signedIn || ui.account !== u.id) clearToasts();
+    ui.signedIn = true; ui.account = u.id; ui.view = u.role; ui.filter = 'all'; ui.adminPage = 'queue'; ui.adminCust = null; ui.pwOpen = false;
+    if (u.customerId) ui.customerId = u.customerId;
+    u.lastIn = nowStamp(); save();
+    login = { email:'', error:'' }; pwNotice = null;
     keepVisible.clear(); expanded.clear(); forms = { request:null, bulk:false, decline:null };
+  }
+  // first: replacing a first password before signing in; otherwise a signed-in person changing theirs.
+  function savePw(first){
+    const v = k => (document.getElementById(`${first ? 'fp' : 'pw'}-${k}`) || {}).value || '';
+    const u = first ? userById(login.change) : curUser(); if (!u) return;
+    const e = {}, nw = v('new');
+    if (!first && !pwOk(u, v('cur'))) e.cur = 'That is not your current password.';
+    const p = pwProblem(nw); if (p) e.new = p;
+    else if (first ? nw === login.first : pwOk(u, nw)) e.new = first ? 'Choose a password different from the first one.' : 'Choose a password different from your current one.';
+    else if (v('again') !== nw) e.again = 'The two passwords do not match.';
+    const k = ['cur','new','again'].find(x => e[x]);
+    if (k) {
+      if (first) login.pwErr = e; else pwForm.err = e;
+      // Keep what was typed, except the field that needs fixing.
+      const keep = ['cur','new','again'].filter(x => x !== k).map(x => [x, v(x)]);
+      pendingFocus = `${first ? 'fp' : 'pw'}-${k}`; render();
+      keep.forEach(([x, val]) => { const el = document.getElementById(`${first ? 'fp' : 'pw'}-${x}`); if (el) el.value = val; });
+      return;
+    }
+    setPassword(u, nw, false);
+    if (first) { signIn(u); commit(); window.scrollTo({ top:0 }); toast('success', 'Password saved', `You are signed in as ${u.name}. Use your new password from now on.`); }
+    else { ui.pwOpen = false; pendingFocus = 'acct'; commit(); toast('success', 'Password changed', 'Use your new password the next time you sign in.'); }
   }
   function tryLogin(){
     const email = (document.getElementById('lgEmail') || {}).value || '';
     const pass = (document.getElementById('lgPass') || {}).value || '';
-    const a = findAccount(email);
-    if (!a || a.password !== pass) {
-      login = { email, error: !email.trim() || !pass ? 'Enter your email and your password.' : 'That email and password do not match an account. Check them, or use one of the demo accounts.' };
+    const u = findUser(email), right = pwOk(u, pass);
+    // Each page signs in only its own kind of account. A wrong email or password gets one message, so it does not
+    // tell which emails have a sign-in.
+    let error = '';
+    if (!email.trim() || !pass) error = 'Enter your email and your password.';
+    else if (!right) error = 'That email and password do not match a sign-in. Check them and try again.';
+    else if (u.role !== PORTAL) error = u.role === 'admin'
+      ? `This is a CloudSwift admin sign-in. Admins sign in on the <a href="${OTHER_URL}">Admin Panel page</a>.`
+      : `This is a customer sign-in. Customers sign in on the <a href="${OTHER_URL}">Customer Portal page</a>.`;
+    else if (!u.active) error = `This sign-in is switched off. Ask ${PORTAL === 'admin' ? 'another admin' : 'CloudSwift'} to switch it on.`;
+    if (error) {
+      login = { email, error };
       pendingFocus = !email.trim() ? 'lg-email' : 'lg-pass';
       render(); return;
     }
-    signIn(a);
+    if (u.mustChange) { login = { email:'', error:'', change:u.id, first:pass }; pendingFocus = 'fp-new'; render(); window.scrollTo({ top:0 }); return; }
+    signIn(u);
     saveUI(); render(); window.scrollTo({ top:0 });
   }
 
@@ -2469,10 +2664,10 @@
       text: () => `Request renewal for <strong>${esc(subPlan(T_REQ))}</strong>: ${subLicenses(T_REQ).length} licenses, ${subLicenses(T_REQ).length - assignedCount(subLicenses(T_REQ))} of them unassigned. Tick the ones to keep (try <strong>Tick only assigned</strong>) and send. The row locks as <strong>Sent to CloudSwift</strong>; licenses left out end on their end date.`,
       done: () => reqHas(T_REQ, ['pending','completed']) },
     { id:'4a', area:'a4', title:'Renewed',
-      text: () => `Show me signs in as the <strong>Admin team</strong>. The bell counts the request and the queue tags it <strong>New</strong> and <strong>Waiting for you</strong>, with the number of licenses; <strong>Renew</strong> extends their end date, and the customer then sees <strong>Renewed</strong>.`,
+      text: () => `Show me opens the Admin Panel page and signs in as the admin <strong>Alex Morgan</strong>. The bell counts the request and the queue tags it <strong>New</strong> and <strong>Waiting for you</strong>, with the number of licenses; <strong>Renew</strong> extends their end date, and the customer then sees <strong>Renewed</strong>.`,
       done: () => reqHas(T_REQ, ['completed']) },
     { id:'3b', area:'b3', title:'No Action',
-      text: () => `<strong>${esc(subPlan(T_END))}</strong> has no request, so the Admin team is never asked to renew it: it does not appear in their queue.`,
+      text: () => `<strong>${esc(subPlan(T_END))}</strong> has no request, so CloudSwift is never asked to renew it: it does not appear in their queue.`,
       done: () => tourSeen('3b'),
       warn: () => reqHas(T_END, ['pending','completed']) ? `${esc(subPlan(T_END))} already has a request in this demo. Restart the walkthrough to see this path.` : '' },
     { id:'4b', area:'b4', title:'License Ends',
@@ -2516,14 +2711,26 @@
     </div>`;
   }
 
+  // Returns false when the step needs the other page: it opens that page in this tab, and the step runs there.
   function goTo(view, extra){
-    const was = ui.signedIn ? (ui.view === 'admin' ? 'admin' : ui.customerId) : null;
-    const a = view === 'admin' ? ACCOUNTS.find(x => x.role === 'admin') : ACCOUNTS.find(x => x.customerId === T_CUST);
-    signIn(a);
+    if (view !== PORTAL) {
+      const from = ui.signedIn ? (ui.view === 'admin' ? 'admin' : ui.customerId) : null;
+      ui.tour.go = { id:ui.tour.cur, from }; ui.signedIn = false; ui.account = null;
+      save(); saveUI(); location.assign(OTHER_URL); return false;
+    }
+    const arrived = ui.tour.arrived; delete ui.tour.arrived;
+    const was = ui.signedIn ? (ui.view === 'admin' ? 'admin' : ui.customerId) : arrived && arrived.from;
+    const u = userById(view === 'admin' ? 'u-alex' : 'u-dana');
+    if (!u || !u.active || u.mustChange) {
+      toast('warn', 'The walkthrough needs its demo sign-in', 'Choose Restart in the walkthrough to bring back the demo data and sign-ins.');
+      commit(); return false;
+    }
+    signIn(u);
     const now = view === 'admin' ? 'admin' : ui.customerId;
-    if (was !== now) toast('info', `Signed in as ${view === 'admin' ? 'Admin team' : `${a.name}, ${customerName(ui.customerId)}`}`,
-      `${was ? `The walkthrough signed out of ${was === 'admin' ? 'the Admin Panel' : customerName(was)} first and` : 'The walkthrough'} used the demo account ${a.email}. Each account sees only its own side.`);
+    if (was !== now) toast('info', `Signed in as ${view === 'admin' ? u.name : `${u.name}, ${customerName(ui.customerId)}`}`,
+      `${arrived ? `The walkthrough opened the ${view === 'admin' ? 'Admin Panel' : 'Customer Portal'} page${was ? `, signed out of ${was === 'admin' ? 'the Admin Panel' : customerName(was)}` : ''} and` : was ? `The walkthrough signed out of ${was === 'admin' ? 'the Admin Panel' : customerName(was)} first and` : 'The walkthrough'} used the demo sign-in ${u.login}. Each side has its own sign-in page.`);
     ui.filter = (extra && extra.filter) || 'all';
+    return true;
   }
   // The customer row that holds a license (after the latest change).
   const rowOf = l => `[data-row="${rowKey(l)}"]`;
@@ -2543,10 +2750,10 @@
     const pend = reqLics.find(l => l.request && l.request.status === 'pending');
     const done = reqLics.find(l => l.request && l.request.status === 'completed');
     switch (id) {
-      case '1': goTo('customer'); commit(); spotlight('[aria-labelledby="g-act"]'); break;
-      case '2': goTo('customer'); if (open) pendingFocus = `req-${rowKey(open)}`; commit(); spotlight(open ? rowOf(open) : `[data-sub="${T_REQ}"]`); break;
+      case '1': if (!goTo('customer')) break; commit(); spotlight('[aria-labelledby="g-act"]'); break;
+      case '2': if (!goTo('customer')) break; if (open) pendingFocus = `req-${rowKey(open)}`; commit(); spotlight(open ? rowOf(open) : `[data-sub="${T_REQ}"]`); break;
       case '3a':
-        goTo('customer');
+        if (!goTo('customer')) break;
         if (open) {
           const g = findRow(rowKey(open));
           forms.request = { key:g.key, pick:new Set(g.licenses.map(l => l.id)), term:'1y', tried:false };
@@ -2554,14 +2761,14 @@
         }
         commit(); spotlight(open ? rowOf(open) : `[data-sub="${T_REQ}"]`); break;
       case '4a':
-        if (pend) { goTo('admin'); pendingFocus = `renew-${pend.request.rid}`; commit(); spotlight(`[data-row="${pend.request.rid}"]`); }
-        else if (done) { goTo('customer'); commit(); spotlight(rowOf(done)); }
+        if (pend) { if (!goTo('admin')) break; pendingFocus = `renew-${pend.request.rid}`; commit(); spotlight(`[data-row="${pend.request.rid}"]`); }
+        else if (done) { if (!goTo('customer')) break; commit(); spotlight(rowOf(done)); }
         else { ui.tour.cur = '3a'; commit(); toast('info', 'Do step 3a first', 'Send the renewal request as Brightline Logistics, then come back to this step.'); }
         break;
-      case '3b': goTo('admin'); pendingFocus = 'queue-title'; commit(); break;
+      case '3b': if (!goTo('admin')) break; pendingFocus = 'queue-title'; commit(); break;
       case '4b': {
         const end = endFirst(), s = getStatus(end);
-        goTo('customer', { filter: s === 'ended' || canRequest(s) ? 'ended' : 'all' });
+        if (!goTo('customer', { filter: s === 'ended' || canRequest(s) ? 'ended' : 'all' })) break;
         if (canRequest(s)) advanceTo(addDays(end.endDate, 1)); else commit();
         spotlight(rowOf(end));
         break;
@@ -2578,6 +2785,7 @@
     const active = document.activeElement;
     const key = pendingFocus || (active && active.dataset ? active.dataset.key : null);
     pendingFocus = null;
+    if (ui.signedIn && !checkSession()) { clearTransient(); notifOpen = false; }
 
     document.querySelector('.demo').hidden = !ui.signedIn;
     document.body.classList.toggle('signed-out', !ui.signedIn);
@@ -2586,8 +2794,8 @@
     renderTabs();
     renderTour();
     pruneUndoToasts();
-    document.title = `${!ui.signedIn ? 'Sign in' : ui.view === 'admin' ? ({ customers:'Customers', customer:(findCust(ui.adminCust) || {}).name || 'Customer', add:'Add customers' }[ui.adminPage] || 'Renewal Requests Queue') : 'My Licenses'} — License Renewal Program (Preview v2)`;
-    document.getElementById('app').innerHTML = !ui.signedIn ? renderStart() : ui.view === 'admin' ? renderAdminPage() : renderCustomer();
+    document.title = `${!ui.signedIn ? (login.change ? 'Choose your password' : PORTAL === 'admin' ? 'Admin sign-in' : 'Customer sign-in') : ui.pwOpen ? 'Change password' : ui.view === 'admin' ? ({ customers:'Customers', customer:(findCust(ui.adminCust) || {}).name || 'Customer', add:'Add customers', team:'Admin team' }[ui.adminPage] || 'Renewal Requests Queue') : 'My Licenses'} — License Renewal Program (Preview v2)`;
+    document.getElementById('app').innerHTML = !ui.signedIn ? renderStart() : ui.pwOpen ? renderPwPage() : ui.view === 'admin' ? renderAdminPage() : renderCustomer();
     if (forms.request) syncRequestForm(true);
     if (forms.decline) syncDeclineForm(false);
 
@@ -2707,6 +2915,7 @@
     else if (forms.withdraw) pendingFocus = `wd-${forms.withdraw}`;
     else if (forms.mail) pendingFocus = `open-${forms.mail.kind}`;
     else if (forms.edit) pendingFocus = 'open-edit';
+    else if (forms.user) pendingFocus = forms.user.role === 'admin' ? 'open-admin' : 'open-login';
     forms = { request:null, bulk:false, decline:null, withdraw:null };
     render();
   }
@@ -2746,6 +2955,7 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-action]');
     if (notifOpen && !e.target.closest('.notif-wrap')) { notifOpen = false; render(); }
+    if (acctOpen && !e.target.closest('.acct-wrap')) { acctOpen = false; render(); }
     if (resetAsk && !e.target.closest('.reset-ask')) { resetAsk = false; renderDemoBar(); }
     const openRow = e.target.closest('[data-open]');
     if (openRow && !b && !e.target.closest('a,input,label')) { openCust(openRow.dataset.open); return; }
@@ -2753,7 +2963,7 @@
     const { action, id, value } = b.dataset;
     switch (action) {
       case 'admin-page':
-        ui.adminPage = value; forms = { request:null, bulk:false, decline:null }; notifOpen = false;
+        ui.adminPage = value; ui.pwOpen = false; pwNotice = null; forms = { request:null, bulk:false, decline:null }; notifOpen = false;
         pendingFocus = value === 'customers' && ui.adminCust && b.dataset.key !== 'tab-customers' ? `oc-${ui.adminCust}` : `tab-${value}`;
         saveUI(); render(); window.scrollTo({ top:0 }); break;
       case 'open-cust': openCust(value); break;
@@ -2834,12 +3044,62 @@
       case 'toggle-lics':
         if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
         pendingFocus = `lics-${id}`; render(); break;
-      case 'use-account': {
-        const a = findAccount(value); if (!a) return;
-        const e1 = document.getElementById('lgEmail'), e2 = document.getElementById('lgPass');
-        if (e1) e1.value = a.email; if (e2) e2.value = a.password;
-        login.email = a.email;
-        const go = document.querySelector('[data-key="lg-go"]'); if (go) go.focus();
+      case 'fp-cancel': login = { email:'', error:'' }; pendingFocus = 'lg-email'; render(); break;
+      case 'acct-toggle':
+        acctOpen = !acctOpen; notifOpen = false; pendingFocus = acctOpen ? 'open-pw' : 'acct'; render(); break;
+      case 'open-pw':
+        ui.pwOpen = true; acctOpen = false; pwForm = { err:{} }; clearTransient(); notifOpen = false;
+        pendingFocus = 'pw-cur'; saveUI(); render(); window.scrollTo({ top:0 }); break;
+      case 'close-pw': ui.pwOpen = false; pendingFocus = 'acct'; saveUI(); render(); break;
+      case 'open-user': {
+        const c = ui.adminPage === 'customer' ? findCust(ui.adminCust) : null;
+        if (forms.user) { forms = { request:null, bulk:false, decline:null }; pendingFocus = value === 'admin' ? 'open-admin' : 'open-login'; render(); break; }
+        const taken = c && c.email && findUser(c.email);
+        forms = { request:null, bulk:false, decline:null, user: value === 'admin' ? { role:'admin', name:'', login:'', pw:'', tried:false }
+          : { role:'customer', cid:c.id, name: taken ? '' : c.contact || '', login: taken ? '' : c.email || '', pw:'', tried:false } };
+        pwNotice = null; pendingFocus = 'uf-name'; render(); break;
+      }
+      case 'suggest-pw': {
+        if (!forms.user) return;
+        forms.user.pw = suggestPassword();
+        const el = document.getElementById('uf-pw'); if (el) el.value = forms.user.pw;
+        if (forms.user.tried) { pendingFocus = 'uf-suggest'; render(); }
+        break;
+      }
+      case 'save-user': {
+        const f = forms.user; if (!f) return;
+        f.tried = true;
+        const er = userErrors(f);
+        if (Object.keys(er).length) { pendingFocus = `uf-${['name','login','pw'].find(k => er[k])}`; render(); return; }
+        const u = { id:`u-${Date.now().toString(36)}`, role:f.role, login:normLogin(f.login), name:f.name.trim(), active:true, created:nowStamp(), lastIn:null, by:(curUser() || {}).name };
+        if (f.cid) u.customerId = f.cid;
+        setPassword(u, f.pw, true);
+        data.users.push(u);
+        pwNotice = { uid:u.id, pw:f.pw, isNew:true };
+        forms = { request:null, bulk:false, decline:null };
+        pendingFocus = 'pw-shown'; commit();
+        toast('success', f.role === 'admin' ? 'Admin added' : 'Sign-in created', `${u.name} can sign in on the ${f.role === 'admin' ? 'Admin Panel' : 'Customer Portal'} page with ${u.login} and the first password shown in the list.`);
+        break;
+      }
+      case 'reset-pw': {
+        const u = userById(id); if (!u) return;
+        const pw = suggestPassword();
+        setPassword(u, pw, true);
+        pwNotice = { uid:u.id, pw, isNew:false };
+        pendingFocus = 'pw-shown'; commit();
+        toast('info', 'Password reset', `${u.name} is signed out everywhere and chooses a new password at the next sign-in.`);
+        break;
+      }
+      case 'toggle-user': {
+        const u = userById(id); if (!u) return;
+        if (u.active && u.role === 'admin' && data.users.filter(x => x.role === 'admin' && x.active).length < 2) {
+          toast('warn', 'Keep one admin', 'At least one admin must stay switched on.'); return;
+        }
+        u.active = !u.active;
+        if (pwNotice && pwNotice.uid === u.id) pwNotice = null;
+        pendingFocus = `toggle-${u.id}`; commit();
+        toast(u.active ? 'success' : 'info', u.active ? 'Sign-in switched on' : 'Sign-in switched off',
+          u.active ? `${u.name} can sign in again.` : `${u.name} is signed out and cannot sign in until it is switched on again. Their history stays.`);
         break;
       }
       case 'pw-toggle': {
@@ -2875,7 +3135,7 @@
       case 'reset-no': resetAsk = false; pendingFocus = 'reset'; render(); break;
       case 'reset-yes': resetAsk = false; pendingFocus = 'reset'; resetDemo(); break;
       case 'sign-out':
-        ui.signedIn = false; ui.account = null; clearTransient(); clearToasts(); notifOpen = false; pendingFocus = 'lg-email';
+        ui.signedIn = false; ui.account = null; ui.pwOpen = false; acctOpen = false; clearTransient(); clearToasts(); notifOpen = false; pendingFocus = 'lg-email';
         login = { email:'', error:'' };
         saveUI(); render(); window.scrollTo({ top:0 }); break;
       case 'tour-start':
@@ -2927,10 +3187,13 @@
     if (t.type !== 'checkbox' && t.type !== 'file' && k.startsWith('add-') && addDraft) addDraft[k.slice(4)] = t.value;
     if (k === 'add-end') { const ec = document.getElementById('add-end-echo'); if (ec) ec.textContent = t.value ? `${weekday(t.value)} ${fmtDate(t.value)}` : ''; }
     if (t.type !== 'checkbox' && k.startsWith('edit-') && forms.edit) forms.edit[k.slice(5)] = t.value;
+    if (k.startsWith('uf-') && forms.user) forms.user[k.slice(3)] = t.value;
   });
 
   document.addEventListener('submit', e => {
     if (e.target.dataset.form === 'login') { e.preventDefault(); tryLogin(); }
+    if (e.target.dataset.form === 'pwset') { e.preventDefault(); savePw(true); }
+    if (e.target.dataset.form === 'pwchange') { e.preventDefault(); savePw(false); }
   });
 
   document.addEventListener('change', e => {
@@ -2975,8 +3238,9 @@
     if (e.key === 'Escape' && e.target.dataset && e.target.dataset.input === 'admin-q' && adminQ) {
       e.preventDefault(); adminQ = ''; pendingFocus = 'admin-q'; render(); return;
     }
+    if (e.key === 'Escape' && acctOpen) { e.preventDefault(); acctOpen = false; pendingFocus = 'acct'; render(); return; }
     if (e.key === 'Escape' && notifOpen) { e.preventDefault(); notifOpen = false; pendingFocus = 'bell'; render(); return; }
-    if (e.key === 'Escape' && (forms.request || forms.decline || forms.bulk || forms.withdraw || forms.mail || forms.edit)) { e.preventDefault(); cancelForms(); return; }
+    if (e.key === 'Escape' && (forms.request || forms.decline || forms.bulk || forms.withdraw || forms.mail || forms.edit || forms.user)) { e.preventDefault(); cancelForms(); return; }
   });
 
   document.addEventListener('toggle', e => {
@@ -2996,7 +3260,9 @@
     if (forms.request && !findRow(forms.request.key)) forms.request = null;
     if (forms.withdraw && !(findRow(forms.withdraw) || {}).status) forms.withdraw = null;
     if (forms.decline && !batchLicenses(forms.decline.id).some(l => l.request.status === 'pending')) forms.decline = null;
+    const wasIn = ui.signedIn;
     render();
+    if (wasIn && !ui.signedIn) { saveUI(); toast('info', 'You were signed out', 'Your sign-in was switched off or its password was reset. Sign in again, or ask CloudSwift for help.', 12000); return; }
     if (ui.signedIn && ui.view === 'admin') {
       pendingBatches().filter(b => !known.has(b.rid)).forEach(b =>
         toast('info', `New renewal request from ${customerName(b.customerId)}`, `${b.plan} · ${plural(b.licenses.length,'license')} · ${TERMS[b.request.term].label}. It is at the top of the bell list and tagged New in the queue.`, 9000));
@@ -3010,7 +3276,11 @@
 
   document.documentElement.style.setProperty('--t14', `${pctOf(CRITICAL_DAYS).toFixed(2)}%`);
   document.documentElement.style.setProperty('--t60', `${pctOf(WINDOW_DAYS).toFixed(2)}%`);
-  render();
+  if (ui.tour && ui.tour.go) {
+    const go = ui.tour.go; delete ui.tour.go;
+    ui.tour.open = true; ui.tour.arrived = { from:go.from };
+    tourShow(go.id);
+  } else render();
 })();
 </script>
 </body>

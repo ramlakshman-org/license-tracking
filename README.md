@@ -13,7 +13,25 @@ A newer version is at [`/v2/`](v2/index.html), next to this one. It adds:
 - **Catch-up reminders:** customers imported with less than 14 days left can get a reminder at once, if you tick the box.
 - **Customers** pages with each customer's licenses, emails, reminder settings and history.
 
+- **Separate sign-in pages:** customers sign in at [`/v2/`](v2/index.html), CloudSwift staff at [`/v2/admin/`](v2/admin/index.html). Each page signs in only its own kind of account.
+- **Named admins:** each admin has their own email and password. The **Team** tab adds admins, resets passwords and switches sign-ins off, and processed requests show who renewed or declined them.
+- **Customer sign-ins made by admins:** on each customer's page, **Customer Portal sign-in** creates a sign-in with a first password. The person must choose their own password the first time they sign in.
+
 Its data is separate from this version's, and all of it is made-up sample data.
+
+### Preview v2 demo sign-ins
+
+The sign-in pages do not list these. Admins sign in at `/v2/admin/`, customers at `/v2/`.
+
+| Who | Sign in at | Email | Password |
+|---|---|---|---|
+| Admin, Alex Morgan | `/v2/admin/` | `alex.morgan@renewals.example` | `Alex#2026` |
+| Admin, Priya Nair | `/v2/admin/` | `priya.nair@renewals.example` | `Priya#2026` |
+| Customer, Brightline Logistics | `/v2/` | `dana.ortiz@brightline.example` | `Brightline#2026` |
+| Customer, Harbor Health Clinics | `/v2/` | `sam.patel@harborhealth.example` | `Harbor#2026` |
+| Customer, Kestrel Design Studio | `/v2/` | `mia.novak@kestrel.example` | `Kestrel#2026` |
+
+Sign-ins live in the viewer's own browser, with passwords stored only as salted hashes. This shows how sign-in will work but is **not real security**; the live system will check passwords on a server.
 
 ## Sign in
 
