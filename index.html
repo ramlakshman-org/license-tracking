@@ -54,6 +54,8 @@
   .demo-actions button:hover{background:rgba(255,255,255,.1)}
   .demo-actions button:focus-visible{outline-color:#8cbcf5}
   .demo-actions .quiet{color:#aeb8c6}
+  .reset-ask{display:inline-flex;align-items:center;gap:2px}
+  .reset-ask .ra-q{color:#f5c97a;font-weight:600;padding:0 6px 0 10px;white-space:nowrap}
 
   /* ---------- Top bar ---------- */
   .top{background:var(--sheet);border-bottom:1px solid var(--rule)}
@@ -330,6 +332,9 @@
   .q-sort{margin-left:auto;font-size:13px;color:var(--muted)}
   .a-row{grid-template-columns:var(--a-cols);column-gap:20px}
   .a-check{display:flex;align-items:center;justify-content:center;height:100%}
+  /* 44 x 44 px tap area around the 16 px box; the negative margin keeps the row layout unchanged. */
+  .a-hit{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-14px;cursor:pointer;border-radius:4px}
+  .a-hit:hover{background:rgba(15,95,191,.06)}
   .a-ask{display:flex;flex-direction:column;gap:1px}
   .a-ask .seats{font-family:var(--num);font-size:20px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
   .a-ask .seats small{font-family:var(--text);font-size:13px;font-weight:400;color:var(--muted);margin-left:4px}
@@ -367,6 +372,9 @@
   .toast.success .t-icon{color:#79d3a0} .toast.warn .t-icon{color:#ff9a9f} .toast.info .t-icon{color:#93c0f5}
   .toast .t-close{background:transparent;border:0;color:#9aa6b6;padding:2px;border-radius:3px;display:flex}
   .toast .t-close:hover{color:#fff}
+  .toast .t-act{align-self:center;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,.38);color:#fff;font-weight:600;font-size:13px;padding:6px 12px;border-radius:4px;white-space:nowrap;cursor:pointer}
+  .toast .t-act:hover{background:rgba(255,255,255,.1)}
+  .toast .t-act:focus-visible{outline:2px solid #8cbcf5;outline-offset:2px}
   @keyframes tin{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
 
   /* ---------- Medium screens ---------- */
@@ -403,7 +411,8 @@
     .demo-inner{padding:4px 6px 4px 16px;flex-wrap:wrap;gap:0 2px}
     .demo-date{margin-right:8px}
     .demo-actions{display:contents}
-    .demo-actions [data-action="simulate-end"],.demo-actions [data-action="reset"]{order:2}
+    .demo-actions [data-action="simulate-end"],.demo-actions [data-action="reset"],.reset-ask{order:2}
+    .reset-ask .ra-q{padding-left:0}
     .demo-actions .tour-open{order:1}
     .t-long{display:none}
     .t-short{display:inline}
@@ -661,6 +670,7 @@
   const subLicenses = sub => data.licenses.filter(l => l.sub === sub);
   const subPlan = sub => (data.licenses.find(l => l.sub === sub) || {}).plan || sub;
   let notifOpen = false;
+  let resetAsk = false;   // "Reset Demo Data" waits for a second, explicit click before wiping every request
   const nowStamp = () => { const d = new Date(); return `${data.simDate}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
 
   /* Rows. Customer rows group the licenses of one subscription that share an end date, a status and a request;
@@ -788,7 +798,8 @@
     const list = renewBatch(rid); if (!list) return;
     pendingFocus = `undo-${rid}`;
     commit(); startTicker();
-    toast('success', `${plural(list.length,'license')} renewed`, `${customerName(list[0].customerId)} · ${list[0].plan} now ${list.length === 1 ? 'ends' : 'end'} ${fmtDate(list[0].endDate)}. Undo is available for 10 seconds.`);
+    toast('success', `${plural(list.length,'license')} renewed`, `${customerName(list[0].customerId)} · ${list[0].plan} now ${list.length === 1 ? 'ends' : 'end'} ${fmtDate(list[0].endDate)}. You can undo this for 10 seconds.`,
+      UNDO_MS, { label:'Undo', action:'undo', id:rid });
   }
 
   function renewSelected(){
@@ -797,14 +808,32 @@
     const n = sum(rids.map(renewBatch).filter(Boolean), list => list.length);
     pendingFocus = `undo-${rids[0]}`;
     commit(); startTicker();
-    toast('success', `${plural(rids.length,'request')} renewed`, `${plural(n,'license')} in all. Each request can be undone for 10 seconds.`);
+    toast('success', `${plural(rids.length,'request')} renewed`, `${plural(n,'license')} in all. You can undo this for 10 seconds.`,
+      UNDO_MS, { label: rids.length === 1 ? 'Undo' : 'Undo all', action: rids.length === 1 ? 'undo' : 'undo-many', id: rids.join(',') });
   }
 
-  function undoRenew(rid){
-    const u = undos.get(rid); if (!u) return;
+  // Put a renewed request back in the queue; returns the undo record, or null once the window has closed.
+  function restoreRenew(rid){
+    const u = undos.get(rid); if (!u) return null;
     u.snapshot.forEach(s => { const i = data.licenses.findIndex(l => l.id === s.id); if (i >= 0) data.licenses[i] = s; });
     data.history = data.history.filter(h => h.uid !== u.uid);
     undos.delete(rid);
+    return u;
+  }
+  function undoMany(rids){
+    const done = rids.map(restoreRenew).filter(Boolean);
+    if (!done.length) return;
+    pendingFocus = `renew-${rids[0]}`;
+    commit();
+    toast('info', `${plural(done.length,'renewal')} undone`, `${plural(sum(done, u => u.snapshot.length),'license')} are back in the queue.`);
+  }
+  // An Undo toast goes away as soon as none of its requests can still be undone.
+  function pruneUndoToasts(){
+    document.querySelectorAll('.toast[data-undo]').forEach(t => { if (!t.dataset.undo.split(',').some(id => undos.has(id))) t.remove(); });
+  }
+
+  function undoRenew(rid){
+    const u = restoreRenew(rid); if (!u) return;
     pendingFocus = `renew-${rid}`;
     commit();
     const s0 = u.snapshot[0];
@@ -1002,8 +1031,10 @@
         <button data-action="simulate-end" data-key="simend" title="${ui.view === 'customer'
           ? `Jump to the day after the next end date of a ${esc(customerName(ui.customerId))} license with no request`
           : 'Jump to the day after the next end date of any license with no request'}">Simulate End Date Passed</button>
-        <button class="quiet" data-action="reset" data-key="reset">Reset Demo Data</button>
-        ${ui.tour.open ? '' : `<button class="tour-open" data-action="tour-open" data-key="tour-open" aria-label="Open the guided walkthrough"><span class="t-long">Walkthrough</span><span class="t-short">Guide</span></button>`}
+        ${resetAsk
+          ? `<span class="reset-ask" role="group" aria-labelledby="reset-q"><span class="ra-q" id="reset-q">Reset all sample data?</span><button data-action="reset-yes" data-key="reset-yes">Yes, reset</button><button class="quiet" data-action="reset-no" data-key="reset-no">Cancel</button></span>`
+          : `<button class="quiet" data-action="reset" data-key="reset">Reset Demo Data</button>`}
+        ${ui.tour.open ? '' : `<button class="tour-open" data-action="tour-open" data-key="tour-open"><span class="t-long">Walkthrough</span><span class="t-short">Guide<span class="sr-only"> to the walkthrough</span></span></button>`}
       </span>`;
   }
 
@@ -1055,7 +1086,7 @@
      ==================================================================== */
   function custActions(g, s){
     if (canRequest(s)) {
-      const open = forms.request && forms.request.key === g.key;
+      const open = !!(forms.request && forms.request.key === g.key);
       return `<button class="btn btn-primary" data-action="open-request" data-id="${g.key}" data-key="req-${g.key}" aria-expanded="${open}" aria-controls="form-${g.key}">Request renewal<span class="sr-only"> for ${esc(g.plan)}, ${plural(g.licenses.length,'license')}</span></button>`;
     }
     if (s === 'requested') return `<button class="btn btn-locked" disabled data-key="sent-${g.key}">${icon('check')} Sent to Admin</button>`;
@@ -1247,7 +1278,7 @@
 
   function adminRow(l){
     const r = l.request, d = daysUntil(l.endDate), tone = urgencyTone(d), cust = customerName(l.customerId);
-    const open = forms.decline && forms.decline.id === l.id;
+    const open = !!(forms.decline && forms.decline.id === l.id);
     const n = l.licenses.length;
     // Licenses of the same subscription and end date the customer left out: they end on the end date.
     const left = subLicenses(l.sub).filter(x => x.endDate === l.endDate && !(x.request && x.request.rid === l.rid) && !isEnded(getStatus(x))).length;
@@ -1256,7 +1287,7 @@
       ? `<p class="cap-line t-red">${icon('alert',14)}<span class="dots"><strong class="d">Pending Renewal</strong><span class="d">end date passed ${fmtDate(l.endDate)}</span><span class="d">requested in time</span></span></p>`
       : `<p class="cap-line t-${tone}">${icon(d <= CRITICAL_DAYS ? 'alert' : 'clock',14)}<span class="dots"><strong class="d">Pending Renewal</strong><span class="d">${d === 0 ? 'ends today' : d === 1 ? 'ends tomorrow' : `ends ${weekday(l.endDate)} ${fmtDate(l.endDate)}`}</span></span></p>`;
     return `<div class="row a-row" data-row="${l.id}">
-      <div class="a-check"><input type="checkbox" data-select="${l.id}" data-key="sel-${l.id}" ${selected.has(l.id) ? 'checked' : ''} aria-label="Select ${esc(cust)}, ${esc(l.plan)}"></div>
+      <div class="a-check"><label class="a-hit"><input type="checkbox" data-select="${l.id}" data-key="sel-${l.id}" ${selected.has(l.id) ? 'checked' : ''} aria-label="Select ${esc(cust)}, ${esc(l.plan)}"></label></div>
       <div class="a-who"><h3 class="plan">${esc(cust)}${isNew(l) ? ` <span class="tag-new">New<span class="sr-only"> request</span></span>` : ''}</h3><p class="sub">${esc(l.plan)}</p><p class="sub dots"><span class="d lid">${l.sub}</span><span class="d">requested ${fmtStamp(r.requestedAt)}</span><span class="sr-only">. ${relText(l,'requested')}.</span></p>
         ${licToggle(key, n === 1 ? 'license' : `${n} licenses`)}</div>
       <div class="a-ask"><span class="seats">${n}<small>${n === 1 ? 'license' : 'licenses'}</small></span>${left ? `<span class="delta">${left} not requested</span>` : ''}<span class="term">${TERMS[r.term].label}</span></div>
@@ -1394,7 +1425,10 @@
       </div>`;
   }
 
+  // Pop-up messages belong to the account that caused them: none may carry over to the next sign-in.
+  function clearToasts(){ const box = document.getElementById('toasts'); if (box) box.replaceChildren(); }
   function signIn(a){
+    if (!ui.signedIn || ui.account !== a.email) clearToasts();
     ui.signedIn = true; ui.account = a.email; ui.view = a.role; ui.filter = 'all';
     if (a.customerId) ui.customerId = a.customerId;
     login = { email:'', error:'' };
@@ -1546,6 +1580,7 @@
     renderDemoBar();
     renderTabs();
     renderTour();
+    pruneUndoToasts();
     document.title = `${!ui.signedIn ? 'Sign in' : ui.view === 'admin' ? 'Renewal Requests Queue' : 'My Licenses'} — License Renewal Monitoring for Microsoft 365 (Prototype)`;
     document.getElementById('app').innerHTML = !ui.signedIn ? renderStart() : ui.view === 'admin' ? renderAdmin() : renderCustomer();
     if (forms.request) syncRequestForm(true);
@@ -1644,14 +1679,18 @@
   /* ====================================================================
      Toasts — pause while hovered or focused
      ==================================================================== */
-  function toast(type, title, body, ms){
+  // act (optional): { label, action, id } renders a button handled by the page's click delegation.
+  // An Undo toast carries data-undo and is removed as soon as its undo window closes (pruneUndoToasts).
+  function toast(type, title, body, ms, act){
     const box = document.getElementById('toasts');
     while (box.children.length >= 3) box.firstElementChild.remove();
     const t = document.createElement('div');
     t.className = `toast ${type}`;
     t.setAttribute('role', type === 'warn' ? 'alert' : 'status');
+    if (act && /^undo/.test(act.action)) t.dataset.undo = act.id;
     t.innerHTML = `<span class="t-icon">${icon(type === 'success' ? 'check' : type === 'warn' ? 'alert' : 'info', 18)}</span>
       <div class="t-body"><strong>${esc(title)}</strong>${body ? esc(body) : ''}</div>
+      ${act ? `<button class="t-act" data-action="${act.action}" data-id="${esc(act.id)}">${t.dataset.undo ? icon('undo',14) : ''}${esc(act.label)}</button>` : ''}
       <button class="t-close" aria-label="Dismiss notification">${icon('close',16)}</button>`;
     let remaining = ms || 5500, started = Date.now(), timer = null;
     const kill = () => t.remove();
@@ -1670,6 +1709,7 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-action]');
     if (notifOpen && !e.target.closest('.notif-wrap')) { notifOpen = false; render(); }
+    if (resetAsk && !e.target.closest('.reset-ask')) { resetAsk = false; renderDemoBar(); }
     if (!b || b.disabled) return;
     const { action, id, value } = b.dataset;
     switch (action) {
@@ -1713,6 +1753,7 @@
       case 'renew': renewOne(id); break;
       case 'renew-selected': renewSelected(); break;
       case 'undo': undoRenew(id); break;
+      case 'undo-many': undoMany(id.split(',')); break;
       case 'open-decline':
         if (forms.decline && forms.decline.id === id) { forms.decline = null; pendingFocus = `decline-${id}`; }
         else { forms = { request:null, bulk:false, decline:{ id, reason:'' } }; pendingFocus = `reason-${id}`; }
@@ -1726,9 +1767,11 @@
       case 'confirm-decline': declineRequest(); break;
       case 'advance': advanceTo(addDays(data.simDate, Number(value))); break;
       case 'simulate-end': simulateEndPassed(); break;
-      case 'reset': resetDemo(); break;
+      case 'reset': resetAsk = true; pendingFocus = 'reset-no'; render(); break;
+      case 'reset-no': resetAsk = false; pendingFocus = 'reset'; render(); break;
+      case 'reset-yes': resetAsk = false; pendingFocus = 'reset'; resetDemo(); break;
       case 'sign-out':
-        ui.signedIn = false; ui.account = null; clearTransient(); notifOpen = false; pendingFocus = 'lg-email';
+        ui.signedIn = false; ui.account = null; clearTransient(); clearToasts(); notifOpen = false; pendingFocus = 'lg-email';
         login = { email:'', error:'' };
         saveUI(); render(); window.scrollTo({ top:0 }); break;
       case 'tour-start':
@@ -1791,6 +1834,7 @@
   });
 
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && resetAsk) { e.preventDefault(); resetAsk = false; pendingFocus = 'reset'; render(); return; }
     if (e.key === 'Escape' && notifOpen) { e.preventDefault(); notifOpen = false; pendingFocus = 'bell'; render(); return; }
     if (e.key === 'Escape' && (forms.request || forms.decline || forms.bulk)) { e.preventDefault(); cancelForms(); return; }
   });
