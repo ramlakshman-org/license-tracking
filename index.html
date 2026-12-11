@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>License Renewal Program for Microsoft 365 (Prototype)</title>
 <meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b2430'/%3E%3Cpath d='M9 16a7 7 0 0 1 12-4.9M23 16a7 7 0 0 1-12 4.9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M21.5 7v4.6h-4.6M10.5 25v-4.6h4.6' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   :root{
     --ground:#f3f5f8; --sheet:#ffffff; --ink:#16202e; --ink-2:#3d4a5c; --muted:#5b6778; --slate:#7d8898;
@@ -427,6 +428,10 @@
     .top-inner{flex-wrap:wrap;padding-top:10px;row-gap:4px}
     .tabs{order:3;width:100%;margin-left:0;min-height:44px}
     .demo-label{display:none}
+    /* Tablet widths: the demo controls may not fit on one row, so let them wrap instead of widening the page. */
+    .demo-inner{flex-wrap:wrap;padding:0 20px;column-gap:12px}
+    .demo-actions{flex-wrap:wrap}
+    .lbl-long{display:none}
     .c-row.no-act{grid-template-areas:"plan days" "strip strip"}
     .c-row.no-act .c-act{display:none}
     .login{grid-template-columns:1fr}
@@ -523,6 +528,10 @@
     .tour-actions{width:100%}
     .tour-actions .btn{flex:1;height:38px}
     .picker .btn-sm{height:34px}
+  }
+  @media (max-width:360px){
+    .brand{gap:8px}
+    .program{padding:2px 6px;font-size:11px}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
