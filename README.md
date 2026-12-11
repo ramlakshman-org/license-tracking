@@ -4,23 +4,38 @@ A clickable prototype of the License Renewal Program workflow: **licenses never 
 
 It is one self-contained file, `index.html`. It needs no build, no server code and no internet connection once loaded.
 
-## What you can try
+## Sign in
 
-- **Customer Portal.** Open it as Brightline Logistics, Harbor Health Clinics or Kestrel Design Studio.
-  - Each customer sees only their own licenses: how many days each one has left, and its status.
-  - **Request renewal** locks the license as *Sent to Admin*.
-- **Admin Panel.** Open it as the Admin team.
-  - See every renewal request, the most urgent first, each marked *Pending Renewal*.
-  - **Renew License** or **Decline** each one (declining needs a reason).
-  - A bell counts unread requests, and unread rows are tagged *New*.
-- **Demo controls.** The dark strip at the top changes the date for the demo:
-  - **+1 Day** and **+7 Days** move the simulated date forward.
+Each account sees only its own side. Choose **Use** next to an account on the sign-in screen to fill in the form.
+
+| Opens | Email | Password |
+|---|---|---|
+| Admin Panel (Admin team) | `admin@renewals.example` | `Admin#2026` |
+| Customer Portal (Brightline Logistics) | `dana.ortiz@brightline.example` | `Brightline#2026` |
+| Customer Portal (Harbor Health Clinics) | `sam.patel@harborhealth.example` | `Harbor#2026` |
+| Customer Portal (Kestrel Design Studio) | `mia.novak@kestrel.example` | `Kestrel#2026` |
+
+These are demo accounts stored in the page itself. They show how sign-in will work, but they are **not real security**: anyone can read them in the page source. The live system will check passwords on a server.
+
+## One license = one seat
+
+Every seat is its own license, with its own id and holder. A 45-seat Business Standard subscription is 45 licenses.
+
+- In the Customer Portal, **Request renewal** opens a checklist of the licenses in that row. Tick the ones to keep (for example **Only assigned**). Licenses left unticked end on their end date.
+- In the Admin Panel, each row is one request with its number of licenses, and shows how many of that subscription the customer left out. **Renew License** and **Decline** act on the whole request.
+
+## What else you can try
+
+- **Customer Portal:** see which licenses end and when, and open **Show licenses** to see who holds each one.
+- **Admin Panel:** requests sorted by urgency and marked *Pending Renewal*. A bell counts unread requests, and unread rows are tagged *New*. Declining needs a reason, which the customer sees.
+- **Demo controls:** the dark strip at the top changes the simulated date.
+  - **+1 Day** and **+7 Days** move the date forward.
   - **Simulate End Date Passed** shows licenses with no request ending automatically.
   - **Reset Demo Data** starts over.
-- **Guided walkthrough.** It follows Figure 1 of the workflow PDF, steps 1 to 4b. Each step has a **Show me** button.
-- **Both sides at once.** Open the page in two browser tabs, one as a customer and one as Admin. They stay in sync, and Admin sees new requests arrive live.
+- **Guided walkthrough:** it follows Figure 1 of the workflow PDF, steps 1 to 4b, and signs in with the demo accounts for you.
+- **Both sides at once:** open the page in two browser tabs, sign in as a customer in one and as Admin in the other. They stay in sync, and Admin sees new requests arrive live.
 
-All data is fictional sample data kept in the viewer's own browser (`localStorage`). Nothing is sent anywhere, and no account or password is involved.
+All data is fictional sample data kept in the viewer's own browser (`localStorage`). Nothing is sent anywhere. Because of that, a customer and an admin on **different computers** do not see each other's changes; that needs the server planned for Phase 2.
 
 ## Deploy on Vercel
 

@@ -63,8 +63,12 @@
   .ms-logo i{display:block}
   .ms-logo .r{background:#f25022}.ms-logo .g{background:#7fba00}.ms-logo .b{background:#00a4ef}.ms-logo .y{background:#ffb900}
   .wordmark{font-weight:600;font-size:17px;white-space:nowrap}
+  /* The sign-in screen never shows the Microsoft logo next to a password form: it uses the neutral mark. */
   .mark{flex:none;display:block}
   @media (max-width:420px){ .program{display:none} }
+  body.signed-out .ms-logo,body.signed-out .ms-name{display:none}
+  body.signed-out .mark{display:block}
+  body.signed-out .tabs,body.signed-out .picker{display:none}
   .program{font-size:12px;color:var(--ink-2);border:1px solid var(--rule-strong);padding:2px 8px;border-radius:3px;white-space:nowrap}
   .tabs{display:flex;gap:26px;margin-left:40px;align-self:stretch}
   .tab{background:transparent;border:0;padding:0 2px;font-weight:600;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px;white-space:nowrap}
@@ -178,16 +182,30 @@
 
   /* ---------- Sign-in start screen ---------- */
   .start .lede{max-width:62ch}
-  .signin{display:grid;grid-template-columns:1fr 1fr;margin-top:32px;border-top:1px solid var(--rule-strong);border-bottom:1px solid var(--rule-strong)}
-  .si-col{padding:26px 32px 28px 0;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-  .si-col + .si-col{padding:26px 0 28px 32px;border-left:1px solid var(--rule)}
-  .si-col h2{font-size:20px;font-weight:600}
   .si-desc{color:var(--ink-2);max-width:44ch}
-  .si-field{display:flex;flex-direction:column;gap:6px;margin-top:6px;width:100%;max-width:320px}
-  .si-field label,.si-as{font-size:13px;font-weight:600;color:var(--ink-2)}
-  .si-field select{appearance:none;-webkit-appearance:none;height:38px;padding:0 32px 0 10px;border:1px solid var(--rule-strong);border-radius:4px;background:var(--sheet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%233d4a5c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;font-weight:600;font-size:14px;color:var(--ink)}
-  .si-as strong{color:var(--ink)}
-  .si-col .btn{margin-top:8px;height:40px}
+  .login{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0;margin-top:30px;border-top:1px solid var(--rule-strong);border-bottom:1px solid var(--rule-strong)}
+  .login-form{display:flex;flex-direction:column;gap:14px;padding:26px 36px 28px 0}
+  .lf{display:flex;flex-direction:column;gap:6px}
+  .lf label{font-size:13px;font-weight:600;color:var(--ink-2)}
+  .lf input{height:40px;padding:0 11px;border:1px solid var(--rule-strong);border-radius:4px;background:var(--sheet);font-size:15px;width:100%;min-width:0}
+  .lf input:hover{border-color:var(--ink-2)}
+  .lf input[aria-invalid="true"]{border-color:var(--red);background:#fdf6f6}
+  .pw{display:flex;position:relative}
+  .pw input{padding-right:64px}
+  .pw-toggle{position:absolute;right:4px;top:4px;height:32px;padding:0 10px;border:0;border-radius:3px;background:transparent;color:var(--blue);font-weight:600;font-size:13px}
+  .pw-toggle:hover{background:#eef3fa}
+  .login-form .err{margin-top:-4px}
+  .login-form .btn{height:40px;align-self:flex-start;padding:0 26px}
+  .accts{padding:26px 0 24px 36px;border-left:1px solid var(--rule);min-width:0}
+  .accts h2{font-size:17px;font-weight:600}
+  .accts .si-desc{margin-top:4px;font-size:14px}
+  .acct-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+  .acct-table th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:6px 14px 6px 0;border-bottom:1px solid var(--rule-strong);white-space:nowrap}
+  .acct-table td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:middle}
+  .acct-table tr:last-child td{border-bottom:0}
+  .acct-table td:last-child{padding-right:0;text-align:right}
+  .acct-who{display:block;font-size:13px;color:var(--muted)}
+  .mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:13px;color:var(--ink-2);overflow-wrap:anywhere}
   .si-tour{margin-top:28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   .si-tour p{color:var(--ink-2)}
   .si-note{margin-top:18px;font-size:13px;color:var(--muted);max-width:70ch}
@@ -279,6 +297,26 @@
   .bulk-list li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
   .bulk-list li:last-child{border-bottom:0}
   .bulk-list .num{font-family:var(--num);color:var(--ink-2);white-space:nowrap}
+  /* One license = one seat: the list of who holds each license */
+  .lic-n{color:var(--ink-2);font-weight:600}
+  .lic-toggle{display:inline-flex;align-items:center;gap:4px;margin:6px 0 0 -4px;padding:3px 6px;border:0;border-radius:3px;background:transparent;color:var(--blue);font-weight:600;font-size:13px}
+  .lic-toggle:hover{background:#eef3fa}
+  .lic-toggle svg{transition:transform .2s var(--ease)}
+  .lic-toggle[aria-expanded="true"] svg{transform:rotate(90deg)}
+  .lic-list{list-style:none;margin:0;padding:12px 0 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 24px;border-bottom:1px solid var(--rule);max-height:300px;overflow:auto}
+  .lic{display:flex;flex-direction:column;padding:5px 0;min-width:0}
+  .lic-name{font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lic-name.is-free{color:var(--amber-ink)}
+  .lic-meta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pick{flex:1 1 520px;min-width:0}
+  .pick-n{font-weight:400;color:var(--muted);margin-left:6px}
+  .pick-hint{margin:0 0 10px}
+  .pick-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .lic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 20px;max-height:280px;overflow:auto;padding:6px 8px;border:1px solid var(--rule);border-radius:4px;background:#fbfcfd}
+  .lic-pick{flex-direction:row;align-items:flex-start;gap:9px;cursor:pointer;border-radius:3px;padding:5px 4px}
+  .lic-pick:hover{background:#f0f3f7}
+  .lic-pick input{width:16px;height:16px;margin:2px 0 0;flex:none;cursor:pointer}
+  .lic-txt{display:flex;flex-direction:column;min-width:0}
   textarea{display:block;width:100%;max-width:640px;min-height:86px;border:1px solid var(--rule-strong);border-radius:4px;padding:9px 11px;font-size:14px;resize:vertical;background:var(--sheet)}
   textarea:hover{border-color:var(--ink-2)}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -353,6 +391,9 @@
     .demo-label{display:none}
     .c-row.no-act{grid-template-areas:"plan days" "strip strip"}
     .c-row.no-act .c-act{display:none}
+    .login{grid-template-columns:1fr}
+    .login-form{padding:22px 0;max-width:420px}
+    .accts{padding:22px 0;border-left:0;border-top:1px solid var(--rule)}
   }
   @media (max-width:720px){
     .top-inner{flex-wrap:wrap;padding:10px 16px 0;gap:10px 12px}
@@ -399,10 +440,17 @@
     .hist td{display:block;border:0;padding:2px 0}
     .foot p{padding:16px}
     .toasts{right:12px;left:12px;bottom:12px;width:auto}
-    .signin{grid-template-columns:1fr;margin-top:22px}
-    .si-col{padding:20px 0}
-    .si-col + .si-col{padding:20px 0;border-left:0;border-top:1px solid var(--rule)}
-    .si-col .btn,.si-field{width:100%;max-width:none}
+    .login{margin-top:22px}
+    .login-form .btn{align-self:stretch}
+    .acct-table thead{display:none}
+    .acct-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+    .acct-table tr:last-child{border-bottom:0}
+    .acct-table td{display:block;border:0;padding:1px 0}
+    .acct-table td:last-child{grid-column:2;grid-row:1 / span 3;align-self:center}
+    .acct-table .btn{min-height:40px}
+    .lic-list,.lic-grid{grid-template-columns:1fr}
+    .pick{flex:none;width:100%}
+    .lic-toggle{min-height:32px}
     .tour-inner{padding:10px 16px 12px}
     .tour-flow{display:none}
     .tc-extra{display:none}
@@ -455,55 +503,89 @@
   /* ====================================================================
      Config & seed data
      ==================================================================== */
-  const STORE_KEY = 'm365-renewal-demo-v1';
-  const UI_KEY = 'm365-renewal-ui-v2';
+  const STORE_KEY = 'm365-renewal-demo-v2'; // v2: one license per seat
+  const UI_KEY = 'm365-renewal-ui-v3';
   const START_DATE = '2026-12-09';
   const WINDOW_DAYS = 60;    // renewal requests open this many days before the end date
   const CRITICAL_DAYS = 14;  // "Ending — No Request Sent" threshold
   const SCALE_DAYS = 90;     // the shared time scale every validity strip is drawn on
   const UNDO_MS = 10000;
-  const MAX_SEATS = 9999;
   const TERMS = { '1y': { label:'1 year', months:12 }, '1m': { label:'1 month', months:1 } };
 
   const CUSTOMERS = [
-    { id: 'brightline', name: 'Brightline Logistics' },
-    { id: 'harbor',     name: 'Harbor Health Clinics' },
-    { id: 'kestrel',    name: 'Kestrel Design Studio' }
+    { id: 'brightline', name: 'Brightline Logistics',  domain: 'brightline.example' },
+    { id: 'harbor',     name: 'Harbor Health Clinics', domain: 'harborhealth.example' },
+    { id: 'kestrel',    name: 'Kestrel Design Studio', domain: 'kestrel.example' }
   ];
 
+  // Prototype sign-in. These demo accounts live in the page, so this shows the flow but is not security:
+  // the live system checks passwords on a server.
+  const ACCOUNTS = [
+    { email:'admin@renewals.example',        password:'Admin#2026',      role:'admin',    name:'Admin team' },
+    { email:'dana.ortiz@brightline.example', password:'Brightline#2026', role:'customer', name:'Dana Ortiz', customerId:'brightline' },
+    { email:'sam.patel@harborhealth.example',password:'Harbor#2026',     role:'customer', name:'Sam Patel',  customerId:'harbor' },
+    { email:'mia.novak@kestrel.example',     password:'Kestrel#2026',    role:'customer', name:'Mia Novak',  customerId:'kestrel' }
+  ];
+  const findAccount = email => ACCOUNTS.find(a => a.email === String(email || '').trim().toLowerCase());
+
+  const FIRST = ['Aisha','Ben','Carla','Dev','Elena','Farid','Grace','Hiro','Ines','Jonas','Kavya','Liam','Maya','Noah','Olga','Pedro','Quinn','Rosa','Sam','Tara','Umar','Vera','Wes','Ximena','Yusuf','Zoe'];
+  const LAST = ['Ahmed','Brooks','Chen','Diaz','Evans','Fischer','Gupta','Hughes','Iyer','Jensen','Kim','Lopez','Mensah','Novak','Okafor','Patel','Reyes','Silva','Tanaka','Varga','Walsh','Young'];
+
+  /* One license = one seat. A subscription of 45 seats is 45 licenses that share a plan and an end date;
+     each license is requested, renewed, declined or ended on its own. A request is the batch of licenses
+     a customer sent together (one rid). */
   function seedData(){
-    const L = (id, customerId, plan, seats, endDate, request, extra) =>
-      Object.assign({ id, customerId, plan, seats, endDate, request: request || null }, extra || {});
+    const SUBS = [
+      // id, customer, plan, licenses, end date, request (applies to every assigned license, or all), extra
+      ['BL-1001','brightline','Microsoft 365 Business Standard',45,'2027-01-20'],
+      ['BL-1002','brightline','Microsoft 365 E3',120,'2027-01-05', { status:'pending', requestedAt:'2026-12-02T10:42', term:'1y' }],
+      ['BL-1003','brightline','Microsoft 365 Apps for Business',18,'2026-12-14'],
+      ['BL-1004','brightline','Microsoft 365 F3',60,'2026-12-11'],
+      ['BL-1005','brightline','Microsoft 365 E5',10,'2027-06-30'],
+      ['BL-1006','brightline','Microsoft 365 Business Basic',25,'2026-11-30'],
+      ['BL-1007','brightline','Microsoft 365 Business Premium',30,'2027-11-28',
+        { status:'completed', requestedAt:'2026-11-18T14:05', processedAt:'2026-11-20T09:30', term:'1y' }, { previousEndDate:'2026-11-28' }],
+      ['HH-2001','harbor','Microsoft 365 Business Premium',80,'2026-12-31',
+        { status:'pending', requestedAt:'2026-12-07T15:18', term:'1y', seen:false, assignedOnly:true }],
+      ['HH-2002','harbor','Microsoft 365 F3',200,'2027-01-28'],
+      ['HH-2003','harbor','Microsoft 365 E3',55,'2026-12-18'],
+      ['HH-2004','harbor','Microsoft 365 Business Basic',40,'2027-04-15'],
+      ['KD-3001','kestrel','Microsoft 365 Apps for Business',12,'2026-12-22', { status:'pending', requestedAt:'2026-12-08T09:05', term:'1m', seen:false }],
+      ['KD-3002','kestrel','Microsoft 365 Business Standard',8,'2027-01-12',
+        { status:'declined', requestedAt:'2026-12-01T11:20', processedAt:'2026-12-03T16:45', term:'1y',
+          reason:'Your agreement covers 6 Business Standard licenses, not 8. Leave out the 2 you no longer need and send a new request.' }],
+      ['KD-3003','kestrel','Microsoft 365 E3',15,'2027-02-02']
+    ];
+    const counter = {}, licenses = [];
+    SUBS.forEach(([sub, customerId, plan, n, endDate, req, extra]) => {
+      const pad = n > 99 ? 3 : 2;
+      const domain = CUSTOMERS.find(c => c.id === customerId).domain;
+      const unassigned = i => i % 10 === 9; // about one license in ten has nobody on it
+      const inReq = i => !!req && !(req.assignedOnly && unassigned(i));
+      const count = req ? Array.from({ length:n }, (_, i) => i).filter(inReq).length : 0;
+      for (let i = 0; i < n; i++) {
+        const k = counter[customerId] = (counter[customerId] === undefined ? 0 : counter[customerId] + 1);
+        const first = FIRST[k % 26], last = LAST[(5 * Math.floor(k / 26) + k % 26) % 22]; // unique for 572 people
+        const l = { id:`${sub}-${String(i + 1).padStart(pad, '0')}`, sub, customerId, plan, endDate,
+          user: unassigned(i) ? null : { name:`${first} ${last}`, email:`${first}.${last}@${domain}`.toLowerCase() }, request:null };
+        if (inReq(i)) {
+          const r = Object.assign({}, req, { rid:`${sub}-seed`, count });
+          delete r.assignedOnly;
+          l.request = r;
+        }
+        if (extra) Object.assign(l, extra);
+        licenses.push(l);
+      }
+    });
     return {
-      version: 1,
+      version: 2,
       simDate: START_DATE,
-      licenses: [
-        // Brightline Logistics — covers every status
-        L('BL-1001','brightline','Microsoft 365 Business Standard',45,'2027-01-20'),
-        L('BL-1002','brightline','Microsoft 365 E3',120,'2027-01-05',{ status:'pending', requestedAt:'2026-12-02T10:42', seats:120, term:'1y' }),
-        L('BL-1003','brightline','Microsoft 365 Apps for Business',18,'2026-12-14'),
-        L('BL-1004','brightline','Microsoft 365 F3',60,'2026-12-11'),
-        L('BL-1005','brightline','Microsoft 365 E5',10,'2027-06-30'),
-        L('BL-1006','brightline','Microsoft 365 Business Basic',25,'2026-11-30'),
-        L('BL-1007','brightline','Microsoft 365 Business Premium',30,'2027-11-28',
-          { status:'completed', requestedAt:'2026-11-18T14:05', processedAt:'2026-11-20T09:30', seats:30, term:'1y' },
-          { previousEndDate:'2026-11-28' }),
-        // Harbor Health Clinics
-        L('HH-2001','harbor','Microsoft 365 Business Premium',80,'2026-12-31',{ status:'pending', requestedAt:'2026-12-07T15:18', seats:85, term:'1y', seen:false }),
-        L('HH-2002','harbor','Microsoft 365 F3',200,'2027-01-28'),
-        L('HH-2003','harbor','Microsoft 365 E3',55,'2026-12-18'),
-        L('HH-2004','harbor','Microsoft 365 Business Basic',40,'2027-04-15'),
-        // Kestrel Design Studio
-        L('KD-3001','kestrel','Microsoft 365 Apps for Business',12,'2026-12-22',{ status:'pending', requestedAt:'2026-12-08T09:05', seats:12, term:'1m', seen:false }),
-        L('KD-3002','kestrel','Microsoft 365 Business Standard',8,'2027-01-12',
-          { status:'declined', requestedAt:'2026-12-01T11:20', processedAt:'2026-12-03T16:45', seats:8, term:'1y',
-            reason:'Seat count does not match your current agreement (6 seats). Please resubmit after confirming seats.' }),
-        L('KD-3003','kestrel','Microsoft 365 E3',15,'2027-02-02')
-      ],
+      licenses,
       history: [
-        { uid:'h-kd3002', licenseId:'KD-3002', outcome:'declined', at:'2026-12-03T16:45',
-          reason:'Seat count does not match your current agreement (6 seats). Please resubmit after confirming seats.' },
-        { uid:'h-bl1007', licenseId:'BL-1007', outcome:'renewed', at:'2026-11-20T09:30', previousEndDate:'2026-11-28', newEndDate:'2027-11-28', term:'1y', seats:30, previousSeats:30 }
+        { uid:'h-kd3002', rid:'KD-3002-seed', customerId:'kestrel', plan:'Microsoft 365 Business Standard', count:8, outcome:'declined', at:'2026-12-03T16:45',
+          reason:'Your agreement covers 6 Business Standard licenses, not 8. Leave out the 2 you no longer need and send a new request.' },
+        { uid:'h-bl1007', rid:'BL-1007-seed', customerId:'brightline', plan:'Microsoft 365 Business Premium', count:30, outcome:'renewed', at:'2026-11-20T09:30',
+          previousEndDate:'2026-11-28', newEndDate:'2027-11-28', term:'1y' }
       ]
     };
   }
@@ -536,37 +618,39 @@
      ==================================================================== */
   let data = load();
   let ui = loadUI();
-  if (location.hash === '#admin' || location.hash === '#customer') { ui.view = location.hash.slice(1); ui.signedIn = true; } // shareable link to either view
   if (!ui.tour || !Array.isArray(ui.tour.seen)) ui.tour = { open:false, cur:'1', seen:[] };
+  // A saved sign-in must still match a demo account; the role and customer always come from the account.
+  (function checkSession(){
+    const a = ui.signedIn && findAccount(ui.account);
+    if (!a) { ui.signedIn = false; ui.account = null; return; }
+    ui.view = a.role; if (a.customerId) ui.customerId = a.customerId;
+  })();
 
   // Transient interface state (not saved)
-  let forms = { request:null, bulk:false, decline:null }; // request:{id,seats,term} · decline:{id,reason}
-  const selected = new Set();   // admin: request ids ticked for "Renew selected"
-  const undos = new Map();      // admin: id -> { snapshot, uid, until, fromP }
-  const keepVisible = new Set();// customer: rows just acted on stay visible under a filter
+  let forms = { request:null, bulk:false, decline:null }; // request:{key,pick:Set,term,tried} · decline:{id,reason}
+  const selected = new Set();   // admin: request ids (rids) ticked for "Renew selected"
+  const undos = new Map();      // admin: rid -> { snapshot:[licenses], uid, until }
+  const keepVisible = new Set();// customer: licenses just acted on stay visible under a filter
+  const expanded = new Set();   // rows whose license list is open
   let motion = [];              // rows whose strip should animate after the next render
   let pendingFocus = null;
+  let login = { email:'', error:'' };
 
   function normalize(d){
-    d.licenses.forEach(l => {
-      if (l.request) {
-        if (!(l.request.seats > 0)) l.request.seats = l.seats;
-        if (!TERMS[l.request.term]) l.request.term = '1y';
-      }
-    });
-    (d.history || (d.history = [])).forEach((h, i) => { if (!h.uid) h.uid = `h-${h.licenseId}-${i}`; });
+    d.licenses.forEach(l => { if (l.request && !TERMS[l.request.term]) l.request.term = '1y'; });
+    (d.history || (d.history = [])).forEach((h, i) => { if (!h.uid) h.uid = `h-${h.rid}-${i}`; });
     return d;
   }
   function load(){
     try {
       const raw = localStorage.getItem(STORE_KEY);
-      if (raw) { const d = JSON.parse(raw); if (d && d.version === 1 && Array.isArray(d.licenses)) return normalize(d); }
+      if (raw) { const d = JSON.parse(raw); if (d && d.version === 2 && Array.isArray(d.licenses)) return normalize(d); }
     } catch (e) { /* storage unavailable — fall back to seed */ }
     return seedData();
   }
   function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {} }
   function loadUI(){
-    const def = { view:'customer', customerId:'brightline', filter:'all', endedOpen:false, historyOpen:false,
+    const def = { view:'customer', customerId:'brightline', account:null, filter:'all', endedOpen:false, historyOpen:false,
       signedIn:false, tour:{ open:false, cur:'1', seen:[] } };
     try { return Object.assign(def, JSON.parse(sessionStorage.getItem(UI_KEY) || '{}')); } catch (e) { return def; }
   }
@@ -574,11 +658,41 @@
 
   const customerName = id => (CUSTOMERS.find(c => c.id === id) || {}).name || id;
   const findLicense = id => data.licenses.find(l => l.id === id);
-  // A request Admin has not read yet. Requests saved before this existed count as read.
-  const isNew = l => !!l.request && l.request.status === 'pending' && l.request.seen === false;
+  const subLicenses = sub => data.licenses.filter(l => l.sub === sub);
+  const subPlan = sub => (data.licenses.find(l => l.sub === sub) || {}).plan || sub;
   let notifOpen = false;
   const nowStamp = () => { const d = new Date(); return `${data.simDate}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
-  const pendingAll = () => data.licenses.filter(l => l.request && l.request.status === 'pending');
+
+  /* Rows. Customer rows group the licenses of one subscription that share an end date, a status and a request;
+     admin rows are requests (every license sent in one batch). */
+  const rowKey = (l, s) => `${l.sub}-${l.endDate}-${s || getStatus(l)}-${l.request ? l.request.rid : 'x'}`;
+  function groupRows(list){
+    const map = new Map();
+    list.forEach(l => {
+      const s = getStatus(l), key = rowKey(l, s);
+      if (!map.has(key)) map.set(key, { key, id:key, sub:l.sub, customerId:l.customerId, plan:l.plan, endDate:l.endDate,
+        status:s, request:l.request, previousEndDate:l.previousEndDate, licenses:[] });
+      map.get(key).licenses.push(l);
+    });
+    return [...map.values()];
+  }
+  const customerRows = () => groupRows(data.licenses.filter(l => l.customerId === ui.customerId));
+  const findRow = key => customerRows().find(g => g.key === key);
+  // Pending requests, one per rid.
+  function pendingBatches(){
+    const map = new Map();
+    data.licenses.forEach(l => {
+      if (!l.request || l.request.status !== 'pending') return;
+      const rid = l.request.rid;
+      if (!map.has(rid)) map.set(rid, { rid, id:rid, sub:l.sub, customerId:l.customerId, plan:l.plan, endDate:l.endDate, request:l.request, licenses:[] });
+      map.get(rid).licenses.push(l);
+    });
+    return [...map.values()];
+  }
+  const batchLicenses = rid => data.licenses.filter(l => l.request && l.request.rid === rid);
+  // A request Admin has not read yet. Requests saved before this existed count as read.
+  const isNew = b => !!b.request && b.request.status === 'pending' && b.request.seen === false;
+  const assignedCount = list => list.filter(l => l.user).length;
 
   /* Status is always derived from the end date, the simulated "today" and the request. */
   function getStatus(l){
@@ -608,87 +722,93 @@
   /* ====================================================================
      Actions — customer
      ==================================================================== */
-  const validSeats = n => Number.isInteger(n) && n >= 1 && n <= MAX_SEATS;
-
-  function placeRequest(l, seats, term){
-    if (!canRequest(getStatus(l))) return false;
-    l.request = { status:'pending', requestedAt: nowStamp(), seats, term, seen:false, rid:`${l.id}-${Date.now()}` }; // new until Admin reads it
-    keepVisible.add(l.id);
-    motion.push({ id:l.id, type:'punch' });
-    return true;
+  // Send one request for the chosen licenses of a row. Every license in it shares the request id (rid).
+  function placeRequest(list, term){
+    list = list.filter(l => canRequest(getStatus(l)));
+    if (!list.length) return null;
+    const rid = `${list[0].sub}-${Date.now().toString(36)}${Math.random().toString(36).slice(2,5)}`;
+    const at = nowStamp();
+    list.forEach(l => {
+      l.request = { status:'pending', requestedAt:at, term, seen:false, rid, count:list.length }; // new until Admin reads it
+      keepVisible.add(l.id);
+    });
+    motion.push({ id:rowKey(list[0]), type:'punch' });
+    return list;
   }
 
   function sendRequest(){
     const f = forms.request; if (!f) return;
-    const l = findLicense(f.id);
-    if (!validSeats(f.seats)) { syncRequestForm(false); const el = document.getElementById(`seats-${l.id}`); if (el) el.focus(); return; }
-    if (!placeRequest(l, f.seats, f.term)) return;
+    const g = findRow(f.key); if (!g) { forms.request = null; render(); return; }
+    const chosen = g.licenses.filter(l => f.pick.has(l.id));
+    if (!chosen.length) { f.tried = true; syncRequestForm(); const el = document.querySelector(`[data-key="pick-all-${g.key}"]`); if (el) el.focus(); return; }
+    const sent = placeRequest(chosen, f.term); if (!sent) return;
+    const left = g.licenses.length - sent.length;
     forms.request = null;
-    pendingFocus = `row-${l.id}`;
+    pendingFocus = `row-${rowKey(sent[0])}`;
     commit();
-    toast('success', 'Renewal request sent', `${l.plan} · ${plural(f.seats,'seat')} · ${TERMS[f.term].label}. It is now in the Admin Panel queue.`);
+    toast('success', 'Renewal request sent', `${g.plan} · ${plural(sent.length,'license')} · ${TERMS[f.term].label}. It is now in the Admin Panel queue.` +
+      (left ? `\nThe other ${plural(left,'license')} ${left === 1 ? 'ends' : 'end'} on ${fmtDate(g.endDate)} unless you request ${left === 1 ? 'it' : 'them'} too.` : ''));
   }
 
   function sendAll(){
-    const list = data.licenses.filter(l => l.customerId === ui.customerId && canRequest(getStatus(l)));
-    list.forEach(l => placeRequest(l, l.seats, '1y'));
+    const rows = customerRows().filter(g => canRequest(g.status));
+    const sent = rows.map(g => placeRequest(g.licenses, '1y')).filter(Boolean);
     forms.bulk = false;
-    if (list[0]) pendingFocus = `row-${list[0].id}`;
+    if (sent[0]) pendingFocus = `row-${rowKey(sent[0][0])}`;
     commit();
-    toast('success', `${plural(list.length,'renewal request')} sent`, list.map(l => `${l.plan} · ${plural(l.seats,'seat')} · 1 year`).join('\n'));
+    toast('success', `${plural(sent.length,'renewal request')} sent`, sent.map(list => `${list[0].plan} · ${plural(list.length,'license')} · 1 year`).join('\n'));
   }
 
   /* ====================================================================
-     Actions — provider (admin)
+     Actions — provider (admin). Admin renews or declines a request as a whole.
      ==================================================================== */
-  function renewLicense(id){
-    const l = findLicense(id);
-    if (!l || !l.request || l.request.status !== 'pending') return null;
-    const snapshot = JSON.parse(JSON.stringify(l));
-    const prev = l.endDate;
+  function renewBatch(rid){
+    const list = batchLicenses(rid).filter(l => l.request.status === 'pending');
+    if (!list.length) return null;
+    const snapshot = JSON.parse(JSON.stringify(list));
+    const prev = list[0].endDate;
     const base = daysUntil(prev) < 0 ? data.simDate : prev;
-    const term = TERMS[l.request.term] || TERMS['1y'];
-    l.previousEndDate = prev;
-    l.endDate = addMonths(base, term.months);
-    l.seats = l.request.seats || l.seats;
-    l.request.status = 'completed';
-    l.request.processedAt = nowStamp();
-    const uid = `h-${id}-${Date.now()}`;
-    data.history.unshift({ uid, licenseId:id, outcome:'renewed', at:l.request.processedAt, previousEndDate:prev, newEndDate:l.endDate,
-      term:l.request.term, seats:l.seats, previousSeats:snapshot.seats });
-    undos.set(id, { snapshot, uid, until: Date.now() + UNDO_MS });
-    motion.push({ id, type:'slide', fromP: pctOf(daysUntil(prev)) });
-    selected.delete(id);
-    if (forms.decline && forms.decline.id === id) forms.decline = null;
-    return l;
+    const r0 = list[0].request, term = TERMS[r0.term] || TERMS['1y'];
+    const newEnd = addMonths(base, term.months), at = nowStamp();
+    list.forEach(l => {
+      l.previousEndDate = prev; l.endDate = newEnd;
+      l.request.status = 'completed'; l.request.processedAt = at;
+    });
+    const uid = `h-${rid}-${Date.now()}`;
+    data.history.unshift({ uid, rid, customerId:list[0].customerId, plan:list[0].plan, count:list.length, outcome:'renewed', at,
+      previousEndDate:prev, newEndDate:newEnd, term:r0.term });
+    undos.set(rid, { snapshot, uid, until: Date.now() + UNDO_MS });
+    motion.push({ id:rid, type:'slide', fromP: pctOf(daysUntil(prev)) });
+    selected.delete(rid);
+    if (forms.decline && forms.decline.id === rid) forms.decline = null;
+    return list;
   }
 
-  function renewOne(id){
-    const l = renewLicense(id); if (!l) return;
-    pendingFocus = `undo-${id}`;
+  function renewOne(rid){
+    const list = renewBatch(rid); if (!list) return;
+    pendingFocus = `undo-${rid}`;
     commit(); startTicker();
-    toast('success', 'License renewed', `${customerName(l.customerId)} · ${l.plan} now ends ${fmtDate(l.endDate)}. Undo is available for 10 seconds.`);
+    toast('success', `${plural(list.length,'license')} renewed`, `${customerName(list[0].customerId)} · ${list[0].plan} now ${list.length === 1 ? 'ends' : 'end'} ${fmtDate(list[0].endDate)}. Undo is available for 10 seconds.`);
   }
 
   function renewSelected(){
-    const ids = [...selected].filter(id => { const l = findLicense(id); return l && l.request && l.request.status === 'pending'; });
-    if (!ids.length) return;
-    ids.forEach(renewLicense);
-    pendingFocus = `undo-${ids[0]}`;
+    const rids = [...selected].filter(rid => batchLicenses(rid).some(l => l.request.status === 'pending'));
+    if (!rids.length) return;
+    const n = sum(rids.map(renewBatch).filter(Boolean), list => list.length);
+    pendingFocus = `undo-${rids[0]}`;
     commit(); startTicker();
-    toast('success', `${plural(ids.length,'license')} renewed`, 'Each one can be undone for 10 seconds.');
+    toast('success', `${plural(rids.length,'request')} renewed`, `${plural(n,'license')} in all. Each request can be undone for 10 seconds.`);
   }
 
-  function undoRenew(id){
-    const u = undos.get(id); if (!u) return;
-    const i = data.licenses.findIndex(l => l.id === id);
-    if (i < 0) return;
-    data.licenses[i] = u.snapshot;
+  function undoRenew(rid){
+    const u = undos.get(rid); if (!u) return;
+    u.snapshot.forEach(s => { const i = data.licenses.findIndex(l => l.id === s.id); if (i >= 0) data.licenses[i] = s; });
     data.history = data.history.filter(h => h.uid !== u.uid);
-    undos.delete(id);
-    pendingFocus = `renew-${id}`;
+    undos.delete(rid);
+    pendingFocus = `renew-${rid}`;
     commit();
-    toast('info', 'Renewal undone', `${customerName(u.snapshot.customerId)} · ${u.snapshot.plan} is back in the queue.`);
+    const s0 = u.snapshot[0];
+    toast('info', 'Renewal undone', `${customerName(s0.customerId)} · ${s0.plan} (${plural(u.snapshot.length,'license')}) is back in the queue.`);
   }
 
   let ticker = null;
@@ -714,20 +834,20 @@
     const f = forms.decline; if (!f) return;
     const reason = f.reason.trim();
     if (reason.length < 3) { syncDeclineForm(true); return; }
-    const l = findLicense(f.id);
-    if (!l.request || l.request.status !== 'pending') return;
+    const rid = f.id;
+    const list = batchLicenses(rid).filter(l => l.request.status === 'pending');
+    if (!list.length) return;
     // Move focus to the next request in the queue (or the queue heading).
-    const order = pendingAll().sort((a,b) => toUTC(a.endDate) - toUTC(b.endDate)).map(x => x.id);
-    const next = order[order.indexOf(l.id) + 1] || order[order.indexOf(l.id) - 1];
-    l.request.status = 'declined';
-    l.request.reason = reason;
-    l.request.processedAt = nowStamp();
-    data.history.unshift({ uid:`h-${l.id}-${Date.now()}`, licenseId:l.id, outcome:'declined', at:l.request.processedAt, reason });
-    selected.delete(l.id);
+    const order = pendingBatches().sort((a,b) => toUTC(a.endDate) - toUTC(b.endDate)).map(x => x.rid);
+    const next = order[order.indexOf(rid) + 1] || order[order.indexOf(rid) - 1];
+    const at = nowStamp();
+    list.forEach(l => { l.request.status = 'declined'; l.request.reason = reason; l.request.processedAt = at; });
+    data.history.unshift({ uid:`h-${rid}-${Date.now()}`, rid, customerId:list[0].customerId, plan:list[0].plan, count:list.length, outcome:'declined', at, reason });
+    selected.delete(rid);
     forms.decline = null;
     pendingFocus = next ? `renew-${next}` : 'queue-title';
     commit();
-    toast('warn', 'Request declined', `${customerName(l.customerId)} · ${l.plan} went back to the customer with your reason.`);
+    toast('warn', 'Request declined', `${customerName(list[0].customerId)} · ${list[0].plan} (${plural(list.length,'license')}) went back to the customer with your reason.`);
   }
 
   /* ====================================================================
@@ -735,7 +855,7 @@
      ==================================================================== */
   function clearTransient(){
     forms = { request:null, bulk:false, decline:null };
-    selected.clear(); undos.clear(); keepVisible.clear();
+    selected.clear(); undos.clear(); keepVisible.clear(); expanded.clear();
   }
 
   function advanceTo(newDate){
@@ -752,14 +872,20 @@
     commit();
     const mine = l => ui.view === 'admin' || l.customerId === ui.customerId;
     const name = l => ui.view === 'admin' ? `${l.plan} · ${customerName(l.customerId)}` : l.plan;
-    ended.splice(0, ended.length, ...ended.filter(mine)); opened.splice(0, opened.length, ...opened.filter(mine));
+    // One line per plan and outcome, with the number of licenses, instead of one line per license.
+    const lines = (list, why) => {
+      const m = new Map();
+      list.filter(mine).forEach(l => { const k = `${name(l)}|${why ? why(l) : ''}`; m.set(k, (m.get(k) || 0) + 1); });
+      return [...m.entries()].map(([k, n]) => { const [nm, w] = k.split('|'); return `${nm} — ${plural(n,'license')}${w ? `, ${w}` : ''}`; });
+    };
+    const endedN = ended.filter(mine).length;
     toast('info', `Date moved to ${weekday(newDate)} ${fmtDate(newDate)}`, '');
-    if (ended.length) {
-      toast('warn', `${plural(ended.length,'license')} ended on ${ended.length === 1 ? 'its' : 'their'} end date`,
-        ended.map(l => `${name(l)} — ${getStatus(l) === 'endedDeclined' ? 'request was declined' : 'no renewal request'}`).join('\n'), 8000);
+    if (endedN) {
+      toast('warn', `${plural(endedN,'license')} ended on ${endedN === 1 ? 'its' : 'their'} end date`,
+        lines(ended, l => getStatus(l) === 'endedDeclined' ? 'request was declined' : 'no renewal request').join('\n'), 8000);
     }
-    if (opened.length) {
-      toast('info', 'Renewal requests opened', opened.map(name).join('\n'), 7000);
+    if (opened.filter(mine).length) {
+      toast('info', 'Renewal requests opened', lines(opened).join('\n'), 7000);
     }
   }
 
@@ -846,7 +972,7 @@
     switch (s) {
       case 'ending':   detail = d === 0 ? 'ends today' : d === 1 ? 'ends tomorrow' : ''; break;
       case 'expiring': detail = ''; break;
-      case 'requested':detail = [`sent ${fmtStamp(r.requestedAt)}`, `${plural(r.seats,'seat')}, ${TERMS[r.term].label}`]; break;
+      case 'requested':detail = [`sent ${fmtStamp(r.requestedAt)}`, TERMS[r.term].label]; break;
       case 'renewed':  detail = l.previousEndDate ? `was ending ${fmtDate(l.previousEndDate)}` : 'for a new term'; break;
       case 'active':   detail = `renewal requests open ${fmtDate(addDays(l.endDate, -WINDOW_DAYS))}`; break;
       case 'ended':    detail = 'no renewal request was sent'; break;
@@ -882,26 +1008,27 @@
   }
 
   function renderTabs(){
-    const n = pendingAll().length;
     if (!ui.signedIn) { document.getElementById('tabs').innerHTML = ''; document.getElementById('picker').innerHTML = ''; return; }
-    // Each sign-in sees only its own side: the header names the panel, it does not switch it.
+    const a = findAccount(ui.account) || {};
+    // Each account sees only its own side: the header names the panel, it does not switch it.
     document.getElementById('tabs').innerHTML = ui.view === 'admin'
       ? `<span class="tab role" data-key="role">Admin Panel</span>`
       : `<span class="tab role" data-key="role">Customer Portal</span>`;
     document.getElementById('picker').innerHTML = `
       ${ui.view === 'admin' ? bell() : ''}
-      <span class="who">Viewing as <strong>${ui.view === 'admin' ? 'Admin team' : esc(customerName(ui.customerId))}</strong></span>
-      <button class="btn btn-quiet btn-sm" data-action="sign-out" data-key="sign-out">Back to start</button>`;
+      <span class="who" title="${esc(a.email || '')}">Signed in as <strong>${ui.view === 'admin' ? 'Admin team' : `${esc(a.name || '')}, ${esc(customerName(ui.customerId))}`}</strong></span>
+      <button class="btn btn-quiet btn-sm" data-action="sign-out" data-key="sign-out">Sign out</button>`;
   }
 
   // Admin notifications: the bell counts requests Admin has not read; its list holds every waiting request, newest first.
+  const batchesNewest = () => pendingBatches().sort((a,b) => b.request.requestedAt.localeCompare(a.request.requestedAt));
   function bell(){
-    const list = pendingAll().slice().sort((a,b) => b.request.requestedAt.localeCompare(a.request.requestedAt));
+    const list = batchesNewest();
     const fresh = list.filter(isNew).length;
     const items = list.map(l => `<li><button class="notif-item${isNew(l) ? ' is-new' : ''}" data-action="notif-go" data-id="${l.id}" data-key="notif-${l.id}">
         <span class="dot" aria-hidden="true"></span>
         <span class="ni-text"><span class="sr-only">${isNew(l) ? 'New: ' : ''}</span><strong>${esc(customerName(l.customerId))}</strong> asked to renew ${esc(l.plan)}
-          <span class="ni-meta dots"><span class="d">${plural(l.request.seats,'seat')}</span><span class="d">${TERMS[l.request.term].label}</span><span class="d">${fmtStamp(l.request.requestedAt)}</span></span></span>
+          <span class="ni-meta dots"><span class="d">${plural(l.licenses.length,'license')}</span><span class="d">${TERMS[l.request.term].label}</span><span class="d">${fmtStamp(l.request.requestedAt)}</span></span></span>
       </button></li>`).join('');
     return `<span class="notif-wrap">
       <button class="bell" data-action="notif-toggle" data-key="bell" aria-expanded="${notifOpen}" aria-controls="notif-panel"
@@ -926,33 +1053,48 @@
   /* ====================================================================
      Rendering — Customer Portal
      ==================================================================== */
-  function custActions(l, s){
+  function custActions(g, s){
     if (canRequest(s)) {
-      const open = forms.request && forms.request.id === l.id;
-      return `<button class="btn btn-primary" data-action="open-request" data-id="${l.id}" data-key="req-${l.id}" aria-expanded="${open}" aria-controls="form-${l.id}">Request renewal<span class="sr-only"> for ${esc(l.plan)}</span></button>`;
+      const open = forms.request && forms.request.key === g.key;
+      return `<button class="btn btn-primary" data-action="open-request" data-id="${g.key}" data-key="req-${g.key}" aria-expanded="${open}" aria-controls="form-${g.key}">Request renewal<span class="sr-only"> for ${esc(g.plan)}, ${plural(g.licenses.length,'license')}</span></button>`;
     }
-    if (s === 'requested') return `<button class="btn btn-locked" disabled data-key="sent-${l.id}">${icon('check')} Sent to Admin</button>`;
+    if (s === 'requested') return `<button class="btn btn-locked" disabled data-key="sent-${g.key}">${icon('check')} Sent to Admin</button>`;
     if (s === 'renewed')   return `<p class="act-done t-green">${icon('check')} Renewed</p>`;
     if (s === 'active')    return `<p class="act-note">Nothing to do yet</p>`;
-    return `<p class="act-note">To use it again, ask Admin for a new subscription.</p>`;
+    return `<p class="act-note">To use ${g.licenses.length === 1 ? 'it' : 'them'} again, ask Admin for new licenses.</p>`;
   }
 
-  function requestForm(l){
-    const f = forms.request;
-    const id = l.id;
+  const userCell = l => l.user
+    ? `<span class="lic-name">${esc(l.user.name)}</span><span class="lic-meta">${l.id} · ${esc(l.user.email)}</span>`
+    : `<span class="lic-name is-free">Unassigned</span><span class="lic-meta">${l.id} · nobody uses this license</span>`;
+
+  // The license list under a row: who holds each license (one license = one seat).
+  function licenseList(g){
+    return `<ul class="lic-list" id="lics-${g.key}" aria-label="Licenses in ${esc(g.plan)}">${g.licenses.map(l => `<li class="lic">${userCell(l)}</li>`).join('')}</ul>`;
+  }
+  const licToggle = (g, label) => {
+    const open = expanded.has(g.key);
+    return `<button class="lic-toggle" data-action="toggle-lics" data-id="${g.key}" data-key="lics-${g.key}" aria-expanded="${open}" aria-controls="lics-${g.key}">${icon('chevron',14)}${open ? 'Hide' : 'Show'} ${label}</button>`;
+  };
+
+  function requestForm(g){
+    const f = forms.request, id = g.key, n = g.licenses.length, free = n - assignedCount(g.licenses);
     return `<div class="slip" id="form-${id}" role="group" aria-labelledby="form-${id}-title">
-      <h3 class="slip-title" id="form-${id}-title">${icon('send')}Request renewal · ${esc(l.plan)}</h3>
+      <h3 class="slip-title" id="form-${id}-title">${icon('send')}Request renewal · ${esc(g.plan)}</h3>
       <div class="slip-fields">
-        <div>
-          <label class="field-label" for="seats-${id}">Seats to renew</label>
-          <div class="stepper">
-            <button type="button" data-action="seat-step" data-value="-1" data-key="sm-${id}" aria-label="One seat fewer">${icon('minus')}</button>
-            <input id="seats-${id}" type="number" inputmode="numeric" min="1" max="${MAX_SEATS}" value="${f.seats}" data-input="seats" data-key="seats-${id}" aria-describedby="seats-${id}-hint seats-${id}-err">
-            <button type="button" data-action="seat-step" data-value="1" data-key="sp-${id}" aria-label="One seat more">${icon('plus')}</button>
+        <fieldset class="pick">
+          <legend class="field-label">Licenses to renew <span class="pick-n" id="pick-n-${id}"></span></legend>
+          <p class="hint pick-hint">One license is one seat. Tick each license to keep; anything left unticked ends on ${fmtDate(g.endDate)}.</p>
+          <div class="pick-tools" role="group" aria-label="Quick select">
+            <button type="button" class="chip" data-action="pick-set" data-value="all" data-key="pick-all-${id}">All ${n}</button>
+            ${free && free < n ? `<button type="button" class="chip" data-action="pick-set" data-value="assigned" data-key="pick-assigned-${id}">Only assigned (${n - free})</button>` : ''}
+            <button type="button" class="chip" data-action="pick-set" data-value="none" data-key="pick-none-${id}">None</button>
           </div>
-          <p class="hint" id="seats-${id}-hint"></p>
-          <p class="err" id="seats-${id}-err" hidden></p>
-        </div>
+          <div class="lic-grid">${g.licenses.map(l => `<label class="lic lic-pick">
+              <input type="checkbox" data-pick="${l.id}" data-key="pick-${l.id}" ${f.pick.has(l.id) ? 'checked' : ''}>
+              <span class="lic-txt">${userCell(l)}</span></label>`).join('')}</div>
+          <p class="err" id="pick-err-${id}" hidden>Tick at least one license to send a request.</p>
+        </fieldset>
         <fieldset>
           <legend class="field-label">Renewal term</legend>
           <div class="seg">${Object.entries(TERMS).map(([k,t]) =>
@@ -960,63 +1102,67 @@
           <p class="hint" id="term-${id}-hint"></p>
         </fieldset>
       </div>
-      <p class="slip-note">${icon('info',14)}<span>Nothing renews until Admin renews it. Without a request, this license ends on ${fmtDate(l.endDate)}.</span></p>
+      <p class="slip-note">${icon('info',14)}<span>Nothing renews until Admin renews it. Licenses you do not request end on ${fmtDate(g.endDate)}.</span></p>
       <div class="slip-actions">
-        <button class="btn btn-primary" data-action="send-request" data-key="send-${id}">Send request</button>
+        <button class="btn btn-primary" data-action="send-request" data-key="send-${id}" id="send-${id}">Send request</button>
         <button class="btn btn-quiet" data-action="cancel-form" data-key="cancel-${id}">Cancel</button>
       </div>
     </div>`;
   }
 
-  function bulkForm(list){
+  function bulkForm(rows){
+    const n = sum(rows, g => g.licenses.length);
     return `<div class="slip" id="bulk-form" role="group" aria-labelledby="bulk-title">
-      <h3 class="slip-title" id="bulk-title">${icon('send')}Request renewal for ${plural(list.length,'license')}</h3>
-      <ul class="bulk-list">${list.map(l => `<li><span>${esc(l.plan)}</span><span class="num">${plural(l.seats,'seat')} · 1 year</span></li>`).join('')}</ul>
-      <p class="slip-note">${icon('info',14)}<span>Each request keeps today's seat count and a 1-year term. To change seats or the term, request that license on its own.</span></p>
+      <h3 class="slip-title" id="bulk-title">${icon('send')}Request renewal for ${plural(n,'license')}</h3>
+      <ul class="bulk-list">${rows.map(g => `<li><span>${esc(g.plan)}</span><span class="num">${plural(g.licenses.length,'license')} · 1 year</span></li>`).join('')}</ul>
+      <p class="slip-note">${icon('info',14)}<span>This sends one request per plan, with every license in it and a 1-year term. To leave some licenses out or change the term, use Request renewal on that plan.</span></p>
       <div class="slip-actions">
-        <button class="btn btn-primary" data-action="send-all" data-key="send-all">Send ${plural(list.length,'request')}</button>
+        <button class="btn btn-primary" data-action="send-all" data-key="send-all">Send ${plural(rows.length,'request')}</button>
         <button class="btn btn-quiet" data-action="cancel-form" data-key="cancel-all">Cancel</button>
       </div>
     </div>`;
   }
 
-  function custRow(l, s){
-    const tone = STATUS[s].tone;
-    const open = forms.request && forms.request.id === l.id;
+  function custRow(g){
+    const s = g.status, tone = STATUS[s].tone, n = g.licenses.length, free = n - assignedCount(g.licenses);
+    const open = forms.request && forms.request.key === g.key;
     const noAct = s === 'renewed' || s === 'active';
-    return `<div class="row c-row${noAct ? ' no-act' : ''}" data-row="${l.id}" data-key="row-${l.id}" tabindex="-1">
-      <div class="c-plan"><h3 class="plan">${esc(l.plan)}</h3><p class="sub dots"><span class="d">${plural(l.seats,'seat')}</span><span class="d">${isEnded(s) ? 'ended' : 'ends'} ${fmtDate(l.endDate)}</span><span class="d lid">${l.id}</span><span class="sr-only">. ${STATUS[s].label}, ${relText(l, s)}.</span></p></div>
-      ${daysCell(l, tone)}
-      <div class="stripcell">${isEnded(s) ? '' : strip(l, tone)}${caption(l, s)}</div>
-      <div class="c-act">${custActions(l, s)}</div>
-    </div>${open ? requestForm(l) : ''}`;
+    return `<div class="row c-row${noAct ? ' no-act' : ''}" data-row="${g.key}" data-sub="${g.sub}" data-key="row-${g.key}" tabindex="-1">
+      <div class="c-plan"><h3 class="plan">${esc(g.plan)}</h3><p class="sub dots"><span class="d"><strong class="lic-n">${plural(n,'license')}</strong></span>${free && !isEnded(s) ? `<span class="d">${free} unassigned</span>` : ''}<span class="d">${isEnded(s) ? 'ended' : 'ends'} ${fmtDate(g.endDate)}</span><span class="d lid">${g.sub}</span><span class="sr-only">. ${STATUS[s].label}, ${relText(g, s)}.</span></p>
+        ${open ? '' : licToggle(g, n === 1 ? 'license' : 'licenses')}</div>
+      ${daysCell(g, tone)}
+      <div class="stripcell">${isEnded(s) ? '' : strip(g, tone)}${caption(g, s)}</div>
+      <div class="c-act">${custActions(g, s)}</div>
+    </div>${open ? requestForm(g) : expanded.has(g.key) ? licenseList(g) : ''}`;
   }
 
   function renderCustomer(){
     const cust = CUSTOMERS.find(c => c.id === ui.customerId) || CUSTOMERS[0];
-    const mine = data.licenses.filter(l => l.customerId === cust.id).map(l => ({ l, s: getStatus(l) }))
-      .sort((a,b) => toUTC(a.l.endDate) - toUTC(b.l.endDate));
+    const mine = customerRows().map(g => ({ g, s:g.status, n:g.licenses.length }))
+      .sort((a,b) => toUTC(a.g.endDate) - toUTC(b.g.endDate) || a.g.plan.localeCompare(b.g.plan));
+    const count = list => sum(list, x => x.n);
     const live = mine.filter(x => !isEnded(x.s));
     const ending = mine.filter(x => x.s === 'ending'), expiring = mine.filter(x => x.s === 'expiring'), waiting = mine.filter(x => x.s === 'requested');
+    const waitingReqs = new Set(waiting.map(x => x.g.request.rid)).size;
 
     let headline;
     if (ending.length) {
-      const n = sum(ending, x => x.l.seats);
-      headline = `<em class="t-red">${plural(n,'seat')}</em> ${n === 1 ? 'ends' : 'end'} in the next ${CRITICAL_DAYS} days unless you request renewal.`;
+      const n = count(ending);
+      headline = `<em class="t-red">${plural(n,'license')}</em> ${n === 1 ? 'ends' : 'end'} in the next ${CRITICAL_DAYS} days unless you request renewal.`;
     } else if (expiring.length) {
-      const n = sum(expiring, x => x.l.seats);
-      headline = `<em class="t-amber">${plural(n,'seat')}</em> ${n === 1 ? 'ends' : 'end'} within ${WINDOW_DAYS} days unless you request renewal.`;
+      const n = count(expiring);
+      headline = `<em class="t-amber">${plural(n,'license')}</em> ${n === 1 ? 'ends' : 'end'} within ${WINDOW_DAYS} days unless you request renewal.`;
     } else if (waiting.length) {
-      headline = `Nothing needs you right now. ${plural(waiting.length,'request')} ${waiting.length === 1 ? 'is' : 'are'} with Admin.`;
+      headline = `Nothing needs you right now. ${plural(waitingReqs,'request')} ${waitingReqs === 1 ? 'is' : 'are'} with Admin.`;
     } else {
       headline = 'Nothing needs you right now.';
     }
 
     const counts = {
-      all: mine.length,
-      expiring: mine.filter(x => canRequest(x.s)).length,
-      requested: waiting.length,
-      ended: mine.filter(x => isEnded(x.s)).length
+      all: count(mine),
+      expiring: count(mine.filter(x => canRequest(x.s))),
+      requested: count(waiting),
+      ended: count(mine.filter(x => isEnded(x.s)))
     };
     const filterBtn = (key, label) =>
       `<button data-action="filter" data-value="${key}" data-key="f-${key}" aria-pressed="${ui.filter === key}">${label}<span class="n">${counts[key]}</span></button>`;
@@ -1030,12 +1176,12 @@
 
     const sections = GROUPS.map(g => {
       let rows = mine.filter(g.match);
-      if (g.key === 'ended') rows.sort((a,b) => toUTC(b.l.endDate) - toUTC(a.l.endDate));
-      if (ui.filter !== 'all' && ui.filter !== g.filter) rows = rows.filter(x => keepVisible.has(x.l.id));
+      if (g.key === 'ended') rows.sort((a,b) => toUTC(b.g.endDate) - toUTC(a.g.endDate));
+      if (ui.filter !== 'all' && ui.filter !== g.filter) rows = rows.filter(x => x.g.licenses.some(l => keepVisible.has(l.id)));
       if (!rows.length) return '';
-      const seats = sum(rows, x => x.l.seats);
-      const meta = `<span class="g-meta">${plural(rows.length,'license')} · ${plural(seats,'seat')}</span>`;
-      const body = rows.map(x => custRow(x.l, x.s)).join('');
+      const plans = new Set(rows.map(x => x.g.plan)).size;
+      const meta = `<span class="g-meta">${plural(count(rows),'license')} · ${plural(plans,'plan')}</span>`;
+      const body = rows.map(x => custRow(x.g)).join('');
       if (g.key === 'ended') {
         const open = ui.filter === 'ended' || ui.endedOpen;
         return `<section class="group" aria-labelledby="g-ended">
@@ -1045,9 +1191,9 @@
           </details>
         </section>`;
       }
-      const actionable = g.key === 'act' ? rows.filter(x => canRequest(x.s)).map(x => x.l) : [];
+      const actionable = g.key === 'act' ? rows.filter(x => canRequest(x.s)).map(x => x.g) : [];
       const bulkBtn = actionable.length >= 2
-        ? `<button class="btn btn-quiet btn-sm" data-action="open-bulk" data-key="bulk" aria-expanded="${forms.bulk}" aria-controls="bulk-form">Request all expiring (${actionable.length})</button>` : '';
+        ? `<button class="btn btn-quiet btn-sm" data-action="open-bulk" data-key="bulk" aria-expanded="${forms.bulk}" aria-controls="bulk-form">Request all expiring (${sum(actionable, x => x.licenses.length)})</button>` : '';
       return `<section class="group" aria-labelledby="g-${g.key}">
         <div class="g-head"><h2 id="g-${g.key}">${g.title}</h2>${meta}${bulkBtn}</div>
         ${g.key === 'act' && forms.bulk && actionable.length ? bulkForm(actionable) : ''}
@@ -1065,7 +1211,7 @@
     return `
       <h1 class="headline">${headline}</h1>
       <p class="lede"><strong>Licenses do not auto-renew.</strong> Any license without a submitted renewal request will end on its expiration date.</p>
-      <p class="meta">${esc(cust.name)} · ${plural(mine.length,'license')} · ${sum(live, x => x.l.seats)} seats in service</p>
+      <p class="meta">${esc(cust.name)} · ${plural(count(live),'license')} in service · one license per seat</p>
       <h2 class="list-title">My Licenses</h2>
       <div class="filters" role="group" aria-label="Show licenses">
         ${filterBtn('all','All')}${filterBtn('expiring','Expiring soon')}${filterBtn('requested','Renewal requested')}${filterBtn('ended','Ended')}
@@ -1077,21 +1223,21 @@
   /* ====================================================================
      Rendering — Admin Panel
      ==================================================================== */
-  const REASONS = ['Seat count needs confirming', 'Payment on hold — contact billing', 'Plan is being retired — choose a replacement'];
+  const REASONS = ['Number of licenses needs confirming', 'Payment on hold — contact billing', 'Plan is being retired — choose a replacement'];
 
   function declineForm(l){
     const f = forms.decline;
     const d = daysUntil(l.endDate);
     return `<div class="slip danger" id="decline-${l.id}" role="group" aria-labelledby="decline-${l.id}-title">
-      <h3 class="slip-title" id="decline-${l.id}-title">${icon('x')}Decline · ${esc(customerName(l.customerId))} · ${esc(l.plan)}</h3>
+      <h3 class="slip-title" id="decline-${l.id}-title">${icon('x')}Decline · ${esc(customerName(l.customerId))} · ${esc(l.plan)} · ${plural(l.licenses.length,'license')}</h3>
       <label class="field-label" for="reason-${l.id}">Reason the customer will see</label>
       <textarea id="reason-${l.id}" data-input="reason" data-key="reason-${l.id}" rows="3" aria-describedby="reason-${l.id}-err" placeholder="For example: please confirm the seat count and send a new request.">${esc(f.reason)}</textarea>
       <p class="err" id="reason-${l.id}-err" hidden>Write a reason of at least a few words. The customer sees it next to the license.</p>
       <div class="chips" role="group" aria-label="Common reasons">${REASONS.map((r, i) =>
         `<button type="button" class="chip" data-action="reason-chip" data-value="${esc(r)}" data-key="chip-${i}">${esc(r)}</button>`).join('')}</div>
       <p class="slip-note t-amber">${icon('alert',14)}<span>${d >= 0
-        ? `The request goes back to the customer. Unless they send a new one, the license ends on ${fmtDate(l.endDate)}.`
-        : `The end date (${fmtDate(l.endDate)}) has passed, so the license ends as soon as you decline.`}</span></p>
+        ? `The whole request goes back to the customer. Unless they send a new one, ${l.licenses.length === 1 ? 'the license ends' : 'these licenses end'} on ${fmtDate(l.endDate)}.`
+        : `The end date (${fmtDate(l.endDate)}) has passed, so ${l.licenses.length === 1 ? 'the license ends' : 'these licenses end'} as soon as you decline.`}</span></p>
       <div class="slip-actions">
         <button class="btn btn-danger" data-action="confirm-decline" data-key="confirm-decline-${l.id}">Decline request</button>
         <button class="btn btn-quiet" data-action="cancel-form" data-key="cancel-decline-${l.id}">Cancel</button>
@@ -1102,80 +1248,84 @@
   function adminRow(l){
     const r = l.request, d = daysUntil(l.endDate), tone = urgencyTone(d), cust = customerName(l.customerId);
     const open = forms.decline && forms.decline.id === l.id;
+    const n = l.licenses.length;
+    // Licenses of the same subscription and end date the customer left out: they end on the end date.
+    const left = subLicenses(l.sub).filter(x => x.endDate === l.endDate && !(x.request && x.request.rid === l.rid) && !isEnded(getStatus(x))).length;
+    const key = { key:l.rid, licenses:l.licenses, plan:l.plan };
     const endLine = d < 0
       ? `<p class="cap-line t-red">${icon('alert',14)}<span class="dots"><strong class="d">Pending Renewal</strong><span class="d">end date passed ${fmtDate(l.endDate)}</span><span class="d">requested in time</span></span></p>`
       : `<p class="cap-line t-${tone}">${icon(d <= CRITICAL_DAYS ? 'alert' : 'clock',14)}<span class="dots"><strong class="d">Pending Renewal</strong><span class="d">${d === 0 ? 'ends today' : d === 1 ? 'ends tomorrow' : `ends ${weekday(l.endDate)} ${fmtDate(l.endDate)}`}</span></span></p>`;
     return `<div class="row a-row" data-row="${l.id}">
       <div class="a-check"><input type="checkbox" data-select="${l.id}" data-key="sel-${l.id}" ${selected.has(l.id) ? 'checked' : ''} aria-label="Select ${esc(cust)}, ${esc(l.plan)}"></div>
-      <div class="a-who"><h3 class="plan">${esc(cust)}${isNew(l) ? ` <span class="tag-new">New<span class="sr-only"> request</span></span>` : ''}</h3><p class="sub">${esc(l.plan)}</p><p class="sub dots"><span class="d lid">${l.id}</span><span class="d">requested ${fmtStamp(r.requestedAt)}</span><span class="sr-only">. ${relText(l,'requested')}.</span></p></div>
-      <div class="a-ask"><span class="seats">${r.seats}<small>seats</small></span>${r.seats !== l.seats ? `<span class="delta">was ${l.seats}</span>` : ''}<span class="term">${TERMS[r.term].label}</span></div>
+      <div class="a-who"><h3 class="plan">${esc(cust)}${isNew(l) ? ` <span class="tag-new">New<span class="sr-only"> request</span></span>` : ''}</h3><p class="sub">${esc(l.plan)}</p><p class="sub dots"><span class="d lid">${l.sub}</span><span class="d">requested ${fmtStamp(r.requestedAt)}</span><span class="sr-only">. ${relText(l,'requested')}.</span></p>
+        ${licToggle(key, n === 1 ? 'license' : `${n} licenses`)}</div>
+      <div class="a-ask"><span class="seats">${n}<small>${n === 1 ? 'license' : 'licenses'}</small></span>${left ? `<span class="delta">${left} not requested</span>` : ''}<span class="term">${TERMS[r.term].label}</span></div>
       ${daysCell(l, tone)}
       <div class="stripcell">${strip(l, tone)}${endLine}</div>
       <div class="a-act">
-        <button class="btn btn-primary" data-action="renew" data-id="${l.id}" data-key="renew-${l.id}">Renew License<span class="sr-only"> for ${TERMS[r.term].label}: ${esc(cust)}, ${esc(l.plan)}</span></button>
+        <button class="btn btn-primary" data-action="renew" data-id="${l.id}" data-key="renew-${l.id}">Renew License<span class="sr-only">, ${plural(n,'license')} for ${TERMS[r.term].label}: ${esc(cust)}, ${esc(l.plan)}</span></button>
         <button class="btn btn-quiet" data-action="open-decline" data-id="${l.id}" data-key="decline-${l.id}" aria-expanded="${open}" aria-controls="decline-${l.id}">Decline<span class="sr-only">: ${esc(cust)}, ${esc(l.plan)}</span></button>
       </div>
-    </div>${open ? declineForm(l) : ''}`;
+    </div>${open ? declineForm(l) : ''}${expanded.has(l.rid) ? licenseList(key) : ''}`;
   }
 
-  function doneRow(l){
-    const left = Math.max(1, Math.ceil((undos.get(l.id).until - Date.now()) / 1000));
-    return `<div class="row a-row is-done" data-row="${l.id}">
+  function doneRow(rid){
+    const list = batchLicenses(rid), l = list[0];
+    const left = Math.max(1, Math.ceil((undos.get(rid).until - Date.now()) / 1000));
+    return `<div class="row a-row is-done" data-row="${rid}">
       <span class="done-icon">${icon('check',18)}</span>
-      <p class="done-text"><strong>Renewed</strong> · ${esc(customerName(l.customerId))} · ${esc(l.plan)} now ends ${fmtDate(l.endDate)} · ${plural(l.seats,'seat')}, ${TERMS[l.request.term].label}</p>
+      <p class="done-text"><strong>Renewed</strong> · ${esc(customerName(l.customerId))} · ${esc(l.plan)} · ${plural(list.length,'license')} now ${list.length === 1 ? 'ends' : 'end'} ${fmtDate(l.endDate)} · ${TERMS[l.request.term].label}</p>
       <div class="stripcell">${strip(l, 'green')}</div>
-      <div class="a-act"><button class="btn btn-quiet" data-action="undo" data-id="${l.id}" data-key="undo-${l.id}">${icon('undo')} Undo<span class="sr-only"> renewal of ${esc(l.plan)} for ${esc(customerName(l.customerId))}</span> <span class="cd" data-countdown="${l.id}" aria-hidden="true">${left}s</span></button></div>
+      <div class="a-act"><button class="btn btn-quiet" data-action="undo" data-id="${rid}" data-key="undo-${rid}">${icon('undo')} Undo<span class="sr-only"> renewal of ${esc(l.plan)} for ${esc(customerName(l.customerId))}</span> <span class="cd" data-countdown="${rid}" aria-hidden="true">${left}s</span></button></div>
     </div>`;
   }
 
   function renderAdmin(){
-    const pending = pendingAll();
-    const items = pending.map(l => ({ l, end:l.endDate, done:false }))
-      .concat([...undos.keys()].map(id => findLicense(id)).filter(l => l && l.request && l.request.status === 'completed')
-        .map(l => ({ l, end: undos.get(l.id).snapshot.endDate, done:true })))
+    const pending = pendingBatches();
+    const items = pending.map(b => ({ b, end:b.endDate, done:false }))
+      .concat([...undos.keys()].filter(rid => batchLicenses(rid).some(l => l.request.status === 'completed'))
+        .map(rid => ({ b:{ rid }, end: undos.get(rid).snapshot[0].endDate, done:true })))
       .sort((a,b) => toUTC(a.end) - toUTC(b.end));
     const soon = items.filter(x => daysUntil(x.end) <= CRITICAL_DAYS);
     const later = items.filter(x => daysUntil(x.end) > CRITICAL_DAYS);
     const soonPending = soon.filter(x => !x.done).length;
 
     // Keep the selection to requests that are still waiting.
-    [...selected].forEach(id => { if (!pending.some(l => l.id === id)) selected.delete(id); });
+    [...selected].forEach(rid => { if (!pending.some(b => b.rid === rid)) selected.delete(rid); });
 
     const headline = pending.length
-      ? `${plural(pending.length,'renewal request')} waiting.${soonPending ? ` <em class="t-red">${soonPending} ${soonPending === 1 ? 'ends' : 'end'} within ${CRITICAL_DAYS} days.</em>` : ''}`
+      ? `${plural(pending.length,'renewal request')} waiting, ${plural(sum(pending, b => b.licenses.length),'license')} in all.${soonPending ? ` <em class="t-red">${soonPending} ${soonPending === 1 ? 'ends' : 'end'} within ${CRITICAL_DAYS} days.</em>` : ''}`
       : 'No renewal requests waiting.';
 
     const groupMeta = list => {
       const waiting = list.filter(x => !x.done), done = list.length - waiting.length, parts = [];
-      if (waiting.length) parts.push(`${plural(waiting.length,'request')} · ${plural(sum(waiting, x => x.l.request.seats),'seat')}`);
+      if (waiting.length) parts.push(`${plural(waiting.length,'request')} · ${plural(sum(waiting, x => x.b.licenses.length),'license')}`);
       if (done) parts.push(`${done} just renewed`);
       return parts.join(' · ');
     };
     const group = (key, title, list) => list.length ? `<section class="group" aria-labelledby="q-${key}">
         <div class="g-head"><h2 id="q-${key}">${title}</h2><span class="g-meta">${groupMeta(list)}</span></div>
-        ${list.map(x => x.done ? doneRow(x.l) : adminRow(x.l)).join('')}
+        ${list.map(x => x.done ? doneRow(x.b.rid) : adminRow(x.b)).join('')}
       </section>` : '';
 
     const histRows = data.history.map(h => {
-      const l = findLicense(h.licenseId);
-      if (!l) return '';
       const renewed = h.outcome === 'renewed';
       const detail = renewed
-        ? `${fmtDate(h.previousEndDate)} → <strong>${fmtDate(h.newEndDate)}</strong>${h.term ? ` · ${TERMS[h.term].label}` : ''}${h.seats ? ` · ${plural(h.seats,'seat')}${h.previousSeats && h.previousSeats !== h.seats ? ` (was ${h.previousSeats})` : ''}` : ''}`
+        ? `${fmtDate(h.previousEndDate)} → <strong>${fmtDate(h.newEndDate)}</strong>${h.term ? ` · ${TERMS[h.term].label}` : ''}`
         : esc(h.reason);
       return `<tr>
         <td class="when">${fmtStamp(h.at)}</td>
-        <td>${esc(customerName(l.customerId))}</td>
-        <td>${esc(l.plan)}</td>
+        <td>${esc(customerName(h.customerId))}</td>
+        <td>${esc(h.plan)} · ${plural(h.count,'license')}</td>
         <td><span class="outcome t-${renewed ? 'green' : 'red'}">${icon(renewed ? 'check' : 'x',14)} ${renewed ? 'Renewed' : 'Declined'}</span></td>
         <td>${detail}</td>
       </tr>`;
     }).join('');
 
-    const allChecked = pending.length > 0 && pending.every(l => selected.has(l.id));
+    const allChecked = pending.length > 0 && pending.every(b => selected.has(b.rid));
     return `
       <h1 class="headline" id="queue-title" data-key="queue-title" tabindex="-1">${headline}</h1>
-      <p class="lede">Only licenses a customer asked to renew appear here. <strong>Anything without a request ends on its end date</strong> — it never renews on its own.</p>
+      <p class="lede">Only licenses a customer asked to renew appear here, one row per request. <strong>Anything without a request ends on its end date</strong> — it never renews on its own.</p>
       <h2 class="list-title">Renewal Requests Queue</h2>
       ${items.length ? `
         <div class="q-tools">
@@ -1201,64 +1351,96 @@
      Sign-in start screen
      ==================================================================== */
   function renderStart(){
+    const err = login.error;
     return `
       <div class="start">
-        <h1 class="headline" data-key="start-title" tabindex="-1">License Renewal Monitoring</h1>
-        <p class="lede">A clickable prototype of the workflow in the PDF. <strong>Licenses never renew on their own:</strong> a customer must request renewal, and only those requests reach the Admin Panel.</p>
-        <div class="signin">
-          <div class="si-col">
-            <h2>Customer Portal</h2>
-            <p class="si-desc">See your own licenses, which are ending, and request renewal for the ones to keep.</p>
-            <div class="si-field">
-              <label for="siCustomer">Open as</label>
-              <select id="siCustomer" data-key="si-customer">
-                ${CUSTOMERS.map(c => `<option value="${c.id}" ${c.id === ui.customerId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
-              </select>
+        <h1 class="headline" data-key="start-title" tabindex="-1">Sign in to License Renewal Monitoring</h1>
+        <p class="lede">A clickable prototype of the workflow in the PDF. <strong>Licenses never renew on their own:</strong> a customer must request renewal, and only those requests reach the Admin Panel. Each account sees only its own side.</p>
+        <div class="login">
+          <form class="login-form" data-form="login" novalidate autocomplete="off">
+            <div class="lf">
+              <label for="lgEmail">Email</label>
+              <input id="lgEmail" type="email" inputmode="email" spellcheck="false" autocapitalize="off" data-input="lg-email" data-key="lg-email" value="${esc(login.email)}" ${err ? 'aria-invalid="true"' : ''} aria-describedby="lgErr">
             </div>
-            <button class="btn btn-primary" data-action="sign-in" data-value="customer" data-key="si-go-customer">Open Customer Portal</button>
-          </div>
-          <div class="si-col">
-            <h2>Admin Panel</h2>
-            <p class="si-desc">See every renewal request customers sent, most urgent first, and renew or decline each one.</p>
-            <p class="si-as">Open as <strong>Admin team</strong></p>
-            <button class="btn btn-primary" data-action="sign-in" data-value="admin" data-key="si-go-admin">Open Admin Panel</button>
-          </div>
+            <div class="lf">
+              <label for="lgPass">Password</label>
+              <span class="pw">
+                <input id="lgPass" type="password" data-key="lg-pass" ${err ? 'aria-invalid="true"' : ''} aria-describedby="lgErr">
+                <button type="button" class="pw-toggle" data-action="pw-toggle" data-key="pw-toggle" aria-pressed="false" aria-controls="lgPass">Show</button>
+              </span>
+            </div>
+            <p class="err" id="lgErr" ${err ? '' : 'hidden'}>${esc(err)}</p>
+            <button class="btn btn-primary" type="submit" data-key="lg-go">Sign in</button>
+          </form>
+          <section class="accts" aria-labelledby="acctsTitle">
+            <h2 id="acctsTitle">Demo accounts</h2>
+            <p class="si-desc">Choose <strong>Use</strong> to fill in the form, then sign in.</p>
+            <table class="acct-table">
+              <thead><tr><th>Opens</th><th>Email</th><th>Password</th><th><span class="sr-only">Fill in</span></th></tr></thead>
+              <tbody>${ACCOUNTS.map((a, i) => `<tr>
+                <td><strong>${a.role === 'admin' ? 'Admin Panel' : 'Customer Portal'}</strong><span class="acct-who">${a.role === 'admin' ? 'Admin team' : `${esc(a.name)}, ${esc(customerName(a.customerId))}`}</span></td>
+                <td class="mono">${esc(a.email)}</td>
+                <td class="mono">${esc(a.password)}</td>
+                <td><button type="button" class="btn btn-quiet btn-sm" data-action="use-account" data-value="${esc(a.email)}" data-key="use-${i}">Use<span class="sr-only"> ${esc(a.email)}</span></button></td>
+              </tr>`).join('')}</tbody>
+            </table>
+          </section>
         </div>
         <div class="si-tour">
           <button class="btn btn-quiet" data-action="tour-start" data-key="tour-start">Start the guided walkthrough</button>
-          <p>Follows the PDF's flow, steps 1 to 4b, in about two minutes. It starts from fresh sample data.</p>
+          <p>Follows the PDF's flow, steps 1 to 4b, in about two minutes. It signs in with the demo accounts for you and starts from fresh sample data.</p>
         </div>
-        <p class="si-note">Prototype: there is no account or password. A customer view shows only that customer’s licenses and the Admin view shows only the queue; use Back to start to switch. To watch both sides at once, open this page in two browser tabs, one as a customer and one as Admin: they stay in sync. All data is sample data and stays in your browser.</p>
+        <p class="si-note">Prototype sign-in: the demo accounts are stored in this page, so it shows how sign-in works but is not real security. In the live system, passwords are checked on a server. To watch both sides at once, open this page in two browser tabs and sign in as a customer in one and as Admin in the other: they stay in sync. All data is sample data and stays in this browser.</p>
       </div>`;
+  }
+
+  function signIn(a){
+    ui.signedIn = true; ui.account = a.email; ui.view = a.role; ui.filter = 'all';
+    if (a.customerId) ui.customerId = a.customerId;
+    login = { email:'', error:'' };
+    keepVisible.clear(); expanded.clear(); forms = { request:null, bulk:false, decline:null };
+  }
+  function tryLogin(){
+    const email = (document.getElementById('lgEmail') || {}).value || '';
+    const pass = (document.getElementById('lgPass') || {}).value || '';
+    const a = findAccount(email);
+    if (!a || a.password !== pass) {
+      login = { email, error: !email.trim() || !pass ? 'Enter your email and your password.' : 'That email and password do not match an account. Check them, or use one of the demo accounts.' };
+      pendingFocus = !email.trim() ? 'lg-email' : 'lg-pass';
+      render(); return;
+    }
+    signIn(a);
+    saveUI(); render(); window.scrollTo({ top:0 });
   }
 
   /* ====================================================================
      Guided walkthrough — mirrors Figure 1 of the PDF
      ==================================================================== */
   const T_REQ = 'BL-1001', T_END = 'BL-1003', T_CUST = 'brightline';
-  const tl = id => findLicense(id);
   const tourSeen = id => ui.tour.seen.includes(id);
+  const reqHas = (sub, st) => subLicenses(sub).some(l => l.request && st.includes(l.request.status));
+  const endFirst = () => subLicenses(T_END)[0];
   const TOUR = [
     { id:'1', area:'s1', title:'License Monitored',
-      text: () => `<strong>Brightline Logistics</strong> has licenses nearing their end date. Each row shows the end date, the days left, and a strip that fills as the date gets closer.`,
+      text: () => `<strong>Brightline Logistics</strong> has licenses nearing their end date. One license is one seat; each row groups the licenses of one plan with the same end date, and its strip fills as that date gets closer.`,
       done: () => tourSeen('1') },
     { id:'2', area:'s2', title:'Customer Decides',
-      text: () => `Licenses do not auto-renew. To keep one, the customer clicks <strong>Request Renewal</strong>; to let it end, they do nothing.`,
+      text: () => `Licenses do not auto-renew. To keep licenses, the customer clicks <strong>Request Renewal</strong> and ticks the ones to keep; to let them end, they do nothing.`,
       done: () => tourSeen('2') },
     { id:'3a', area:'a3', title:'Request Renewal',
-      text: () => `Request renewal for <strong>${esc(tl(T_REQ).plan)}</strong>. The button locks as <strong>Sent to Admin</strong> and the request joins the Admin Panel queue.`,
-      done: () => { const r = tl(T_REQ).request; return !!r && (r.status === 'pending' || r.status === 'completed'); } },
+      text: () => `Request renewal for <strong>${esc(subPlan(T_REQ))}</strong>: ${subLicenses(T_REQ).length} licenses, ${subLicenses(T_REQ).length - assignedCount(subLicenses(T_REQ))} of them unassigned. Tick the ones to keep (try <strong>Only assigned</strong>) and send. The row locks as <strong>Sent to Admin</strong>; licenses left out end on their end date.`,
+      done: () => reqHas(T_REQ, ['pending','completed']) },
     { id:'4a', area:'a4', title:'Renewed',
-      text: () => `Show me opens the <strong>Admin Panel</strong>. The bell counts the request and the queue tags it <strong>New</strong> and <strong>Pending Renewal</strong>; <strong>Renew License</strong> extends the end date, and the customer then sees <strong>Renewed</strong>.`,
-      done: () => { const r = tl(T_REQ).request; return !!r && r.status === 'completed'; } },
+      text: () => `Show me signs in as the <strong>Admin team</strong>. The bell counts the request and the queue tags it <strong>New</strong> and <strong>Pending Renewal</strong>, with the number of licenses; <strong>Renew License</strong> extends their end date, and the customer then sees <strong>Renewed</strong>.`,
+      done: () => reqHas(T_REQ, ['completed']) },
     { id:'3b', area:'b3', title:'No Action',
-      text: () => `<strong>${esc(tl(T_END).plan)}</strong> has no request, so the Admin team is never asked to renew it: it does not appear in their queue.`,
+      text: () => `<strong>${esc(subPlan(T_END))}</strong> has no request, so the Admin team is never asked to renew it: it does not appear in their queue.`,
       done: () => tourSeen('3b'),
-      warn: () => tl(T_END).request && tl(T_END).request.status !== 'declined' ? `${esc(tl(T_END).plan)} already has a request in this demo. Restart the walkthrough to see this path.` : '' },
+      warn: () => reqHas(T_END, ['pending','completed']) ? `${esc(subPlan(T_END))} already has a request in this demo. Restart the walkthrough to see this path.` : '' },
     { id:'4b', area:'b4', title:'License Ends',
-      text: () => `Show me returns to Brightline’s view and moves the date past <strong>${fmtDate(tl(T_END).endDate)}</strong>. With no request, ${esc(tl(T_END).plan)} ends automatically, with no action from anyone, and shows <strong>Ended (No Request)</strong>.`,
-      done: () => getStatus(tl(T_END)) === 'ended',
-      warn: () => { const s = getStatus(tl(T_END)); return s !== 'ended' && !canRequest(s) ? `${esc(tl(T_END).plan)} already has a request or renewal in this demo. Restart the walkthrough to see this path.` : ''; } }
+      text: () => `Show me signs back in as Brightline and moves the date past <strong>${fmtDate(endFirst().endDate)}</strong>. With no request, all ${subLicenses(T_END).length} ${esc(subPlan(T_END))} licenses end automatically, with no action from anyone, and show <strong>Ended (No Request)</strong>.`,
+      done: () => subLicenses(T_END).every(l => getStatus(l) === 'ended'),
+      warn: () => reqHas(T_END, ['pending','completed']) ? `${esc(subPlan(T_END))} already has a request or renewal in this demo. Restart the walkthrough to see this path.` : '' }
   ];
   const tourStep = id => TOUR.find(t => t.id === id) || TOUR[0];
 
@@ -1298,14 +1480,15 @@
 
   function goTo(view, extra){
     const was = ui.signedIn ? (ui.view === 'admin' ? 'admin' : ui.customerId) : null;
-    ui.view = view; ui.signedIn = true;
-    if (view === 'customer') ui.customerId = T_CUST;
+    const a = view === 'admin' ? ACCOUNTS.find(x => x.role === 'admin') : ACCOUNTS.find(x => x.customerId === T_CUST);
+    signIn(a);
     const now = view === 'admin' ? 'admin' : ui.customerId;
-    if (was && was !== now) toast('info', `Now viewing as ${view === 'admin' ? 'Admin team' : customerName(ui.customerId)}`,
-      `The walkthrough left ${was === 'admin' ? 'the Admin Panel' : `${customerName(was)}’s view`} first. Each view sees only its own side.`);
+    if (was !== now) toast('info', `Signed in as ${view === 'admin' ? 'Admin team' : `${a.name}, ${customerName(ui.customerId)}`}`,
+      `${was ? `The walkthrough signed out of ${was === 'admin' ? 'the Admin Panel' : customerName(was)} first and` : 'The walkthrough'} used the demo account ${a.email}. Each account sees only its own side.`);
     ui.filter = (extra && extra.filter) || 'all';
-    keepVisible.clear(); forms = { request:null, bulk:false, decline:null };
   }
+  // The customer row that holds a license (after the latest change).
+  const rowOf = l => `[data-row="${rowKey(l)}"]`;
   // Scroll a row into view and give it a brief action-blue wash.
   function spotlight(sel){
     requestAnimationFrame(() => {
@@ -1317,25 +1500,32 @@
   function tourShow(id){
     ui.tour.cur = id;
     if (!ui.tour.seen.includes(id)) ui.tour.seen.push(id);
-    const req = tl(T_REQ), end = tl(T_END);
+    const reqLics = subLicenses(T_REQ);
+    const open = reqLics.find(l => canRequest(getStatus(l)));
+    const pend = reqLics.find(l => l.request && l.request.status === 'pending');
+    const done = reqLics.find(l => l.request && l.request.status === 'completed');
     switch (id) {
       case '1': goTo('customer'); commit(); spotlight('[aria-labelledby="g-act"]'); break;
-      case '2': goTo('customer'); pendingFocus = `req-${T_REQ}`; commit(); spotlight(`[data-row="${T_REQ}"]`); break;
+      case '2': goTo('customer'); if (open) pendingFocus = `req-${rowKey(open)}`; commit(); spotlight(open ? rowOf(open) : `[data-sub="${T_REQ}"]`); break;
       case '3a':
         goTo('customer');
-        if (canRequest(getStatus(req))) { forms.request = { id:T_REQ, seats:req.seats, term:'1y' }; pendingFocus = `send-${T_REQ}`; }
-        commit(); spotlight(`[data-row="${T_REQ}"]`); break;
+        if (open) {
+          const g = findRow(rowKey(open));
+          forms.request = { key:g.key, pick:new Set(g.licenses.map(l => l.id)), term:'1y', tried:false };
+          pendingFocus = `send-${g.key}`;
+        }
+        commit(); spotlight(open ? rowOf(open) : `[data-sub="${T_REQ}"]`); break;
       case '4a':
-        if (req.request && req.request.status === 'pending') { goTo('admin'); pendingFocus = `renew-${T_REQ}`; commit(); spotlight(`[data-row="${T_REQ}"]`); }
-        else if (req.request && req.request.status === 'completed') { goTo('customer'); commit(); spotlight(`[data-row="${T_REQ}"]`); }
+        if (pend) { goTo('admin'); pendingFocus = `renew-${pend.request.rid}`; commit(); spotlight(`[data-row="${pend.request.rid}"]`); }
+        else if (done) { goTo('customer'); commit(); spotlight(rowOf(done)); }
         else { ui.tour.cur = '3a'; commit(); toast('info', 'Do step 3a first', 'Send the renewal request as Brightline Logistics, then come back to this step.'); }
         break;
       case '3b': goTo('admin'); pendingFocus = 'queue-title'; commit(); break;
       case '4b': {
-        const s = getStatus(end);
+        const end = endFirst(), s = getStatus(end);
         goTo('customer', { filter: s === 'ended' || canRequest(s) ? 'ended' : 'all' });
         if (canRequest(s)) advanceTo(addDays(end.endDate, 1)); else commit();
-        spotlight(`[data-row="${T_END}"]`);
+        spotlight(rowOf(end));
         break;
       }
     }
@@ -1352,10 +1542,11 @@
     pendingFocus = null;
 
     document.querySelector('.demo').hidden = !ui.signedIn;
+    document.body.classList.toggle('signed-out', !ui.signedIn);
     renderDemoBar();
     renderTabs();
     renderTour();
-    document.title = `${!ui.signedIn ? 'Start' : ui.view === 'admin' ? 'Renewal Requests Queue' : 'My Licenses'} — License Renewal Monitoring for Microsoft 365 (Prototype)`;
+    document.title = `${!ui.signedIn ? 'Sign in' : ui.view === 'admin' ? 'Renewal Requests Queue' : 'My Licenses'} — License Renewal Monitoring for Microsoft 365 (Prototype)`;
     document.getElementById('app').innerHTML = !ui.signedIn ? renderStart() : ui.view === 'admin' ? renderAdmin() : renderCustomer();
     if (forms.request) syncRequestForm(true);
     if (forms.decline) syncDeclineForm(false);
@@ -1418,23 +1609,18 @@
   }
 
   /* Live updates inside the open forms without a full re-render */
-  function syncRequestForm(fromRender){
+  function syncRequestForm(){
     const f = forms.request; if (!f) return;
-    const l = findLicense(f.id); if (!l) return;
-    const input = document.getElementById(`seats-${l.id}`);
-    if (!input) return;
-    if (fromRender !== false && document.activeElement !== input) input.value = f.seats || '';
-    const ok = validSeats(f.seats);
-    const hint = document.getElementById(`seats-${l.id}-hint`);
-    const err = document.getElementById(`seats-${l.id}-err`);
-    hint.textContent = ok && f.seats !== l.seats
-      ? `You have ${l.seats} today — this asks for ${f.seats > l.seats ? `${f.seats - l.seats} more` : `${l.seats - f.seats} fewer`}.`
-      : `You have ${plural(l.seats,'seat')} today.`;
-    err.hidden = ok;
-    err.textContent = ok ? '' : `Enter a whole number of seats from 1 to ${MAX_SEATS}.`;
-    input.setAttribute('aria-invalid', String(!ok));
-    const base = daysUntil(l.endDate) < 0 ? data.simDate : l.endDate;
-    document.getElementById(`term-${l.id}-hint`).textContent = `If renewed, it would run to ${fmtDate(addMonths(base, TERMS[f.term].months))}.`;
+    const g = findRow(f.key); if (!g) return;
+    const id = g.key, n = g.licenses.length, k = g.licenses.filter(l => f.pick.has(l.id)).length;
+    const cnt = document.getElementById(`pick-n-${id}`); if (!cnt) return;
+    cnt.textContent = `${k} of ${n} ticked`;
+    const err = document.getElementById(`pick-err-${id}`);
+    err.hidden = !(f.tried && k === 0);
+    const send = document.getElementById(`send-${id}`);
+    send.textContent = k ? `Send request for ${plural(k,'license')}` : 'Send request';
+    const base = daysUntil(g.endDate) < 0 ? data.simDate : g.endDate;
+    document.getElementById(`term-${id}-hint`).textContent = `If renewed, ${k === 1 ? 'it' : 'they'} would run to ${fmtDate(addMonths(base, TERMS[f.term].months))}.`;
   }
 
   function syncDeclineForm(showError){
@@ -1448,7 +1634,7 @@
   }
 
   function cancelForms(){
-    if (forms.request) pendingFocus = `req-${forms.request.id}`;
+    if (forms.request) pendingFocus = `req-${forms.request.key}`;
     else if (forms.decline) pendingFocus = `decline-${forms.decline.id}`;
     else if (forms.bulk) pendingFocus = 'bulk';
     forms = { request:null, bulk:false, decline:null };
@@ -1489,17 +1675,34 @@
     switch (action) {
       case 'filter': ui.filter = value; keepVisible.clear(); saveUI(); render(); break;
       case 'open-request': {
-        const l = findLicense(id);
-        if (forms.request && forms.request.id === id) { forms.request = null; pendingFocus = `req-${id}`; }
-        else { forms = { request:{ id, seats:l.seats, term:'1y' }, bulk:false, decline:null }; pendingFocus = `seats-${id}`; }
+        const g = findRow(id); if (!g) return;
+        if (forms.request && forms.request.key === id) { forms.request = null; pendingFocus = `req-${id}`; }
+        else { forms = { request:{ key:id, pick:new Set(g.licenses.map(l => l.id)), term:'1y', tried:false }, bulk:false, decline:null }; pendingFocus = `send-${id}`; }
         render(); break;
       }
-      case 'seat-step': {
+      case 'pick-set': {
         const f = forms.request; if (!f) return;
-        const cur = validSeats(f.seats) ? f.seats : findLicense(f.id).seats;
-        f.seats = Math.min(MAX_SEATS, Math.max(1, cur + Number(value)));
-        const input = document.getElementById(`seats-${f.id}`); if (input) input.value = f.seats;
-        syncRequestForm(false); break;
+        const g = findRow(f.key); if (!g) return;
+        f.pick = new Set(g.licenses.filter(l => value === 'all' || (value === 'assigned' && l.user)).map(l => l.id));
+        document.querySelectorAll('[data-pick]').forEach(cb => { cb.checked = f.pick.has(cb.dataset.pick); });
+        syncRequestForm(); break;
+      }
+      case 'toggle-lics':
+        if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+        pendingFocus = `lics-${id}`; render(); break;
+      case 'use-account': {
+        const a = findAccount(value); if (!a) return;
+        const e1 = document.getElementById('lgEmail'), e2 = document.getElementById('lgPass');
+        if (e1) e1.value = a.email; if (e2) e2.value = a.password;
+        login.email = a.email;
+        const go = document.querySelector('[data-key="lg-go"]'); if (go) go.focus();
+        break;
+      }
+      case 'pw-toggle': {
+        const p = document.getElementById('lgPass'); if (!p) return;
+        const show = p.type === 'password'; p.type = show ? 'text' : 'password';
+        b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', String(show));
+        break;
       }
       case 'send-request': sendRequest(); break;
       case 'open-bulk':
@@ -1524,15 +1727,9 @@
       case 'advance': advanceTo(addDays(data.simDate, Number(value))); break;
       case 'simulate-end': simulateEndPassed(); break;
       case 'reset': resetDemo(); break;
-      case 'sign-in': {
-        ui.view = value; ui.signedIn = true; ui.filter = 'all';
-        if (value === 'customer') { const sel = document.getElementById('siCustomer'); if (sel) ui.customerId = sel.value; }
-        keepVisible.clear(); forms = { request:null, bulk:false, decline:null };
-        saveUI(); render(); window.scrollTo({ top:0 }); break;
-      }
       case 'sign-out':
-        ui.signedIn = false; clearTransient(); notifOpen = false; pendingFocus = 'start-title';
-        if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+        ui.signedIn = false; ui.account = null; clearTransient(); notifOpen = false; pendingFocus = 'lg-email';
+        login = { email:'', error:'' };
         saveUI(); render(); window.scrollTo({ top:0 }); break;
       case 'tour-start':
         data = seedData(); clearTransient(); ui.tour = { open:true, cur:'1', seen:[] };
@@ -1553,17 +1750,17 @@
       case 'tour-show': tourShow(value); break;
       case 'notif-toggle': {
         notifOpen = !notifOpen;
-        const first = pendingAll().slice().sort((a,c) => c.request.requestedAt.localeCompare(a.request.requestedAt))[0];
+        const first = batchesNewest()[0];
         pendingFocus = notifOpen ? (first ? `notif-${first.id}` : 'bell') : 'bell';
         render(); break;
       }
       case 'notif-go': {
-        const l = findLicense(id); notifOpen = false;
-        if (l && l.request) l.request.seen = true;
+        notifOpen = false;
+        batchLicenses(id).forEach(l => { l.request.seen = true; });
         pendingFocus = `renew-${id}`; commit(); spotlight(`[data-row="${id}"]`); break;
       }
       case 'notif-read-all':
-        pendingAll().forEach(l => { l.request.seen = true; });
+        data.licenses.forEach(l => { if (l.request && l.request.status === 'pending') l.request.seen = true; });
         pendingFocus = 'bell'; notifOpen = false; commit();
         toast('info', 'All requests marked as read', 'They stay in the queue until you renew or decline them.'); break;
     }
@@ -1571,18 +1768,23 @@
 
   document.addEventListener('input', e => {
     const t = e.target;
-    if (t.dataset.input === 'seats' && forms.request) {
-      forms.request.seats = /^\d+$/.test(t.value.trim()) ? parseInt(t.value, 10) : NaN;
-      syncRequestForm(false);
-    }
+    if (t.dataset.input === 'lg-email') login.email = t.value;
     if (t.dataset.input === 'reason' && forms.decline) { forms.decline.reason = t.value; syncDeclineForm(false); }
+  });
+
+  document.addEventListener('submit', e => {
+    if (e.target.dataset.form === 'login') { e.preventDefault(); tryLogin(); }
   });
 
   document.addEventListener('change', e => {
     const t = e.target;
-    if (t.dataset.input === 'term' && forms.request) { forms.request.term = t.value; syncRequestForm(false); return; }
+    if (t.dataset.input === 'term' && forms.request) { forms.request.term = t.value; syncRequestForm(); return; }
+    if (t.dataset.pick && forms.request) {
+      if (t.checked) forms.request.pick.add(t.dataset.pick); else forms.request.pick.delete(t.dataset.pick);
+      syncRequestForm(); return;
+    }
     if (t.dataset.select) {
-      if (t.dataset.select === 'all') { if (t.checked) pendingAll().forEach(l => selected.add(l.id)); else selected.clear(); }
+      if (t.dataset.select === 'all') { if (t.checked) pendingBatches().forEach(b => selected.add(b.rid)); else selected.clear(); }
       else if (t.checked) selected.add(t.dataset.select); else selected.delete(t.dataset.select);
       render();
     }
@@ -1591,7 +1793,6 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && notifOpen) { e.preventDefault(); notifOpen = false; pendingFocus = 'bell'; render(); return; }
     if (e.key === 'Escape' && (forms.request || forms.decline || forms.bulk)) { e.preventDefault(); cancelForms(); return; }
-    if (e.key === 'Enter' && e.target.dataset && e.target.dataset.input === 'seats') { e.preventDefault(); sendRequest(); }
   });
 
   document.addEventListener('toggle', e => {
@@ -1606,12 +1807,12 @@
     const known = new Set(data.licenses.filter(l => l.request && l.request.rid).map(l => l.request.rid));
     try { data = e.newValue ? normalize(JSON.parse(e.newValue)) : seedData(); } catch (err) { data = seedData(); }
     undos.clear();
-    if (forms.request) { const l = findLicense(forms.request.id); if (!l || !canRequest(getStatus(l))) forms.request = null; }
-    if (forms.decline) { const l = findLicense(forms.decline.id); if (!l || !l.request || l.request.status !== 'pending') forms.decline = null; }
+    if (forms.request && !findRow(forms.request.key)) forms.request = null;
+    if (forms.decline && !batchLicenses(forms.decline.id).some(l => l.request.status === 'pending')) forms.decline = null;
     render();
     if (ui.signedIn && ui.view === 'admin') {
-      pendingAll().filter(l => l.request.rid && !known.has(l.request.rid)).forEach(l =>
-        toast('info', `New renewal request from ${customerName(l.customerId)}`, `${l.plan} · ${plural(l.request.seats,'seat')} · ${TERMS[l.request.term].label}. It is at the top of the bell list and tagged New in the queue.`, 9000));
+      pendingBatches().filter(b => !known.has(b.rid)).forEach(b =>
+        toast('info', `New renewal request from ${customerName(b.customerId)}`, `${b.plan} · ${plural(b.licenses.length,'license')} · ${TERMS[b.request.term].label}. It is at the top of the bell list and tagged New in the queue.`, 9000));
     }
   });
 
