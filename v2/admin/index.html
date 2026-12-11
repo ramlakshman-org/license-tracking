@@ -78,7 +78,7 @@
   .tabs{display:flex;gap:26px;margin-left:40px;align-self:stretch}
   .tab{background:transparent;border:0;padding:0 2px;font-weight:600;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px;white-space:nowrap}
   .tab:hover{color:var(--ink)}
-  .tab[aria-pressed="true"],.tab.role{color:var(--ink);box-shadow:inset 0 -3px 0 var(--blue)}
+  .tab[aria-pressed="true"],.tab.role{color:var(--ink);background:linear-gradient(var(--blue),var(--blue)) left bottom/100% 3px no-repeat}
   .tab.role:hover{color:var(--ink)}
   .acct-wrap{position:relative;display:flex;min-width:0}
   button.who{display:flex;align-items:center;gap:6px;min-width:0;background:transparent;border:0;border-radius:4px;padding:6px 8px;font:inherit;color:inherit;text-align:left;cursor:pointer}
@@ -2031,7 +2031,7 @@
     return `<section class="group" aria-labelledby="cp-login"><div class="g-head"><h2 id="cp-login">Customer Portal sign-in</h2><span class="g-meta">${list.length ? plural(list.length,'person') .replace('persons','people') : 'none yet'}</span>
         <button class="btn btn-quiet btn-sm" data-action="open-user" data-value="customer" data-key="open-login" aria-expanded="${uf}">Create sign-in</button></div>
       ${uf ? userForm() : ''}
-      ${list.length ? userTable(list) : `<div class="empty"><strong>No sign-in yet</strong>${esc(c.contact || 'The customer')} cannot request renewals until you create a sign-in. Reminder emails still go out.</div>`}</section>`;
+      ${list.length ? userTable(list) : uf ? '' : `<div class="empty"><strong>No sign-in yet</strong>${esc(c.contact || 'The customer')} cannot request renewals until you create a sign-in. Reminder emails still go out.</div>`}</section>`;
   }
   function renderPwPage(){
     const f = pwForm, u = curUser() || {};
