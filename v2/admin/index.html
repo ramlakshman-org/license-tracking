@@ -761,7 +761,9 @@
   // Two sign-in pages from one file: /v2/ is the Customer Portal and /v2/admin/ the Admin Panel. Each page
   // signs in only its own kind of account.
   const PORTAL = /\/admin(\/|\/index\.html)?$/i.test(location.pathname) ? 'admin' : 'customer';
-  const OTHER_URL = location.protocol === 'file:' ? (PORTAL === 'admin' ? '../index.html' : 'admin/index.html') : (PORTAL === 'admin' ? '../' : 'admin/');
+  // Built from the folder, not relative, so it also works when the address has no final slash (/v2/admin).
+  const BASE = location.pathname.replace(/\/admin(\/|\/index\.html)?$/i, '').replace(/\/index\.html$/i, '').replace(/\/$/, '');
+  const OTHER_URL = BASE + (PORTAL === 'admin' ? '/' : '/admin/') + (location.protocol === 'file:' ? 'index.html' : '');
 
   // Prototype sign-in: every login has its own email and password, kept in this browser with the password stored
   // only as a salted SHA-256 hash. It shows the flow but is not security: the live system checks passwords on a server.
