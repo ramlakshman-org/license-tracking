@@ -21,7 +21,8 @@ These are demo accounts stored in the page itself. They show how sign-in will wo
 
 Every seat is its own license, with its own id and holder. A 45-seat Business Standard subscription is 45 licenses.
 
-- In the Customer Portal, **Request renewal** opens a checklist of the licenses in that row. Tick the ones to keep (for example **Only assigned**). Licenses left unticked end on their end date.
+- In the Customer Portal, **Request renewal** opens a checklist of the licenses in that row. Tick the ones to keep (for example **Only assigned**). Licenses left unticked end on their end date. On plans with 10 or more licenses, **Find a license** searches by name, email or license ID, and **Show** filters to ticked or unticked licenses.
+- Until Admin acts, the customer can **Withdraw request**. The licenses go back to *Ends unless you act*, and Admin sees the request as *Withdrawn* in Processed requests.
 - In the Admin Panel, each row is one request with its number of licenses, and shows how many of that subscription the customer left out. **Renew License** and **Decline** act on the whole request.
 
 ## What else you can try
@@ -31,7 +32,7 @@ Every seat is its own license, with its own id and holder. A 45-seat Business St
 - **Demo controls:** the dark strip at the top changes the simulated date.
   - **+1 Day** and **+7 Days** move the date forward.
   - **Simulate End Date Passed** shows licenses with no request ending automatically.
-  - **Reset Demo Data** starts over.
+  - **Reset Demo Data** starts over, after asking you to confirm.
 - **Guided walkthrough:** it follows Figure 1 of the workflow PDF, steps 1 to 4b, and signs in with the demo accounts for you.
 - **Both sides at once:** open the page in two browser tabs, sign in as a customer in one and as Admin in the other. They stay in sync, and Admin sees new requests arrive live.
 

@@ -151,6 +151,8 @@
   .c-act{justify-self:end;text-align:right}
   .act-done{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:14px;color:var(--tone-ink)}
   .act-note{font-size:13px;color:var(--muted);max-width:216px}
+  .link-act{display:block;margin:4px 0 0 auto;background:none;border:0;padding:6px 2px;font-size:13px;font-weight:600;color:var(--blue);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .link-act:hover{color:var(--blue-hover)}
 
   /* The validity strip */
   .stripcell{display:flex;flex-direction:column;gap:9px;min-width:0}
@@ -314,6 +316,22 @@
   .pick-n{font-weight:400;color:var(--muted);margin-left:6px}
   .pick-hint{margin:0 0 10px}
   .pick-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .pick-find{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin-bottom:10px}
+  .pf-field{display:flex;flex-direction:column;gap:4px;flex:1 1 260px;max-width:380px}
+  .pf-label{font-size:13px;font-weight:600;color:var(--ink-2)}
+  .pf-box{position:relative;display:flex;align-items:center}
+  .pf-box > svg{position:absolute;left:10px;color:var(--muted);pointer-events:none}
+  .pick-q{width:100%;height:36px;padding:0 10px 0 32px;border:1px solid var(--rule-strong);border-radius:4px;background:var(--sheet);font:inherit;font-size:14px;color:var(--ink)}
+  .pick-q:hover{border-color:var(--ink-2)}
+  .pick-q:focus-visible{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+  .pf-show{display:flex;gap:6px}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .pick-shown{display:contents}
+  .pick-shown[hidden]{display:none}
+  .pick-status{margin:0 0 8px}
+  .pick-status:empty{display:none}
+  .pick-status.is-empty{color:var(--ink-2);font-weight:600}
+  .lic-pick[hidden]{display:none}
   .lic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 20px;max-height:280px;overflow:auto;padding:6px 8px;border:1px solid var(--rule);border-radius:4px;background:#fbfcfd}
   .lic-pick{flex-direction:row;align-items:flex-start;gap:9px;cursor:pointer;border-radius:3px;padding:5px 4px}
   .lic-pick:hover{background:#f0f3f7}
@@ -459,6 +477,15 @@
     .acct-table .btn{min-height:40px}
     .lic-list,.lic-grid{grid-template-columns:1fr}
     .pick{flex:none;width:100%}
+    /* Phone request form (audit F-03): term first, the checklist grows with the page instead of a
+       scroll box inside it, and the Send bar stays pinned to the bottom of the screen while the form is in view. */
+    .slip-req .slip-fields > fieldset:not(.pick){order:-1}
+    .slip-req .lic-grid{max-height:none;overflow:visible}
+    .pf-field{max-width:none;flex-basis:100%}
+    .pick-q{height:44px;font-size:16px}
+    .pf-show .chip,.pick-tools .chip{min-height:36px}
+    .slip-req .slip-actions{position:sticky;bottom:0;z-index:3;background:var(--sheet);margin:16px -16px -16px;padding:12px 16px;border-top:1px solid var(--rule);box-shadow:0 -6px 16px rgba(22,32,46,.08)}
+    .slip-req .slip-actions .btn-primary{flex:1}
     .lic-toggle{min-height:32px}
     .tour-inner{padding:10px 16px 12px}
     .tour-flow{display:none}
@@ -760,6 +787,24 @@
       (left ? `\nThe other ${plural(left,'license')} ${left === 1 ? 'ends' : 'end'} on ${fmtDate(g.endDate)} unless you request ${left === 1 ? 'it' : 'them'} too.` : ''));
   }
 
+  // The customer takes back a request that is still waiting for Admin. Its licenses return to "Ends unless you act"
+  // (or end, if the end date has passed); Admin's history records the withdrawal.
+  function withdrawRequest(key){
+    const g = findRow(key);
+    forms.withdraw = null;
+    if (!g || g.status !== 'requested') { render(); toast('info', 'Nothing to withdraw', 'Admin has already dealt with this request. Its current state is shown in the list.'); return; }
+    const rid = g.licenses[0].request.rid;
+    const list = batchLicenses(rid).filter(l => l.request.status === 'pending');
+    if (!list.length) { render(); return; }
+    list.forEach(l => { l.request = null; keepVisible.add(l.id); });
+    data.history.unshift({ uid:`h-${rid}-${Date.now()}`, rid, customerId:list[0].customerId, plan:list[0].plan, count:list.length, outcome:'withdrawn', at:nowStamp() });
+    const late = daysUntil(list[0].endDate) < 0, after = rowKey(list[0]);
+    pendingFocus = late ? `row-${after}` : `req-${after}`;
+    commit();
+    toast('info', 'Request withdrawn', `${list[0].plan} · ${plural(list.length,'license')}. Admin no longer sees it. ` +
+      (late ? `${list.length === 1 ? 'It has' : 'They have'} ended.` : `${list.length === 1 ? 'It ends' : 'They end'} on ${fmtDate(list[0].endDate)} unless you send a new request.`));
+  }
+
   function sendAll(){
     const rows = customerRows().filter(g => canRequest(g.status));
     const sent = rows.map(g => placeRequest(g.licenses, '1y')).filter(Boolean);
@@ -952,6 +997,7 @@
     clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     send:'<path d="m22 2-11 11"/><path d="m22 2-7 20-4-9-9-4z"/>',
     check:'<path d="M20 6 9 17l-5-5"/>',
+    search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
     x:'<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>',
     close:'<path d="M18 6 6 18M6 6l12 12"/>',
@@ -1089,7 +1135,11 @@
       const open = !!(forms.request && forms.request.key === g.key);
       return `<button class="btn btn-primary" data-action="open-request" data-id="${g.key}" data-key="req-${g.key}" aria-expanded="${open}" aria-controls="form-${g.key}">Request renewal<span class="sr-only"> for ${esc(g.plan)}, ${plural(g.licenses.length,'license')}</span></button>`;
     }
-    if (s === 'requested') return `<button class="btn btn-locked" disabled data-key="sent-${g.key}">${icon('check')} Sent to Admin</button>`;
+    if (s === 'requested') {
+      const open = forms.withdraw === g.key;
+      return `<button class="btn btn-locked" disabled data-key="sent-${g.key}">${icon('check')} Sent to Admin</button>
+        <button class="link-act" data-action="open-withdraw" data-id="${g.key}" data-key="wd-${g.key}" aria-expanded="${open}" aria-controls="withdraw-${g.key}">Withdraw request<span class="sr-only"> for ${esc(g.plan)}, ${plural(g.licenses.length,'license')}</span></button>`;
+    }
     if (s === 'renewed')   return `<p class="act-done t-green">${icon('check')} Renewed</p>`;
     if (s === 'active')    return `<p class="act-note">Nothing to do yet</p>`;
     return `<p class="act-note">To use ${g.licenses.length === 1 ? 'it' : 'them'} again, ask Admin for new licenses.</p>`;
@@ -1108,20 +1158,46 @@
     return `<button class="lic-toggle" data-action="toggle-lics" data-id="${g.key}" data-key="lics-${g.key}" aria-expanded="${open}" aria-controls="lics-${g.key}">${icon('chevron',14)}${open ? 'Hide' : 'Show'} ${label}</button>`;
   };
 
+  /* Find a license in a long checklist (audit F-03). A plan with PICK_FIND or more licenses gets a search
+     field and a Show: All / Ticked / Unticked filter. Filtering only hides rows: what is ticked never changes
+     unless the user ticks, or uses a quick-select chip. */
+  const PICK_FIND = 10;
+  const licHay = l => `${l.id} ${l.user ? `${l.user.name} ${l.user.email}` : 'unassigned'}`.toLowerCase();
+  function pickMatches(l, f){
+    const words = (f.q || '').toLowerCase().split(/\s+/).filter(Boolean), hay = licHay(l);
+    if (!words.every(w => hay.includes(w))) return false;
+    if (f.show === 'ticked') return f.pick.has(l.id);
+    if (f.show === 'unticked') return !f.pick.has(l.id);
+    return true;
+  }
+  const pickFiltered = f => !!(f.q && f.q.trim()) || (f.show && f.show !== 'all');
+
   function requestForm(g){
     const f = forms.request, id = g.key, n = g.licenses.length, free = n - assignedCount(g.licenses);
-    return `<div class="slip" id="form-${id}" role="group" aria-labelledby="form-${id}-title">
+    const find = n >= PICK_FIND, show = f.show || 'all';
+    const SHOW = { all:'All', ticked:'Ticked', unticked:'Unticked' };
+    return `<div class="slip slip-req" id="form-${id}" role="group" aria-labelledby="form-${id}-title">
       <h3 class="slip-title" id="form-${id}-title">${icon('send')}Request renewal · ${esc(g.plan)}</h3>
       <div class="slip-fields">
         <fieldset class="pick">
           <legend class="field-label">Licenses to renew <span class="pick-n" id="pick-n-${id}"></span></legend>
           <p class="hint pick-hint">One license is one seat. Tick each license to keep; anything left unticked ends on ${fmtDate(g.endDate)}.</p>
+          ${find ? `<div class="pick-find">
+            <label class="pf-field"><span class="pf-label">Find a license</span>
+              <span class="pf-box">${icon('search',15)}<input type="search" class="pick-q" id="pick-q-${id}" data-input="pick-q" data-key="pick-q-${id}" value="${esc(f.q || '')}" placeholder="Name, email or license ID" autocomplete="off" spellcheck="false" aria-describedby="pick-status-${id}"></span></label>
+            <div class="pf-show" role="group" aria-label="Show">${Object.entries(SHOW).map(([v, t]) =>
+              `<button type="button" class="chip" data-action="pick-show" data-value="${v}" data-key="pick-show-${v}-${id}" aria-pressed="${show === v}">${t}</button>`).join('')}</div>
+          </div>` : ''}
           <div class="pick-tools" role="group" aria-label="Quick select">
             <button type="button" class="chip" data-action="pick-set" data-value="all" data-key="pick-all-${id}">All ${n}</button>
             ${free && free < n ? `<button type="button" class="chip" data-action="pick-set" data-value="assigned" data-key="pick-assigned-${id}">Only assigned (${n - free})</button>` : ''}
             <button type="button" class="chip" data-action="pick-set" data-value="none" data-key="pick-none-${id}">None</button>
+            ${find ? `<span class="pick-shown" id="pick-shown-${id}" hidden>
+              <button type="button" class="chip" data-action="pick-set" data-value="shown-on" data-key="pick-shown-on-${id}">Tick shown</button>
+              <button type="button" class="chip" data-action="pick-set" data-value="shown-off" data-key="pick-shown-off-${id}">Untick shown</button></span>` : ''}
           </div>
-          <div class="lic-grid">${g.licenses.map(l => `<label class="lic lic-pick">
+          ${find ? `<p class="hint pick-status" id="pick-status-${id}" aria-live="polite"></p>` : ''}
+          <div class="lic-grid" id="pick-grid-${id}">${g.licenses.map(l => `<label class="lic lic-pick" data-lic="${l.id}"${pickMatches(l, f) ? '' : ' hidden'}>
               <input type="checkbox" data-pick="${l.id}" data-key="pick-${l.id}" ${f.pick.has(l.id) ? 'checked' : ''}>
               <span class="lic-txt">${userCell(l)}</span></label>`).join('')}</div>
           <p class="err" id="pick-err-${id}" hidden>Tick at least one license to send a request.</p>
@@ -1164,7 +1240,22 @@
       ${daysCell(g, tone)}
       <div class="stripcell">${isEnded(s) ? '' : strip(g, tone)}${caption(g, s)}</div>
       <div class="c-act">${custActions(g, s)}</div>
-    </div>${open ? requestForm(g) : expanded.has(g.key) ? licenseList(g) : ''}`;
+    </div>${open ? requestForm(g) : forms.withdraw === g.key ? withdrawForm(g) : ''}${!open && expanded.has(g.key) ? licenseList(g) : ''}`;
+  }
+
+  // Confirm before a customer takes back a request Admin has not acted on yet (audit F-04).
+  function withdrawForm(g){
+    const id = g.key, n = g.licenses.length, late = daysUntil(g.endDate) < 0;
+    return `<div class="slip danger" id="withdraw-${id}" role="group" aria-labelledby="withdraw-${id}-title">
+      <h3 class="slip-title" id="withdraw-${id}-title">${icon('undo')}Withdraw request · ${esc(g.plan)} · ${plural(n,'license')}</h3>
+      <p class="slip-note t-amber">${icon('alert',14)}<span>${late
+        ? `The end date (${fmtDate(g.endDate)}) has passed. If you withdraw, ${n === 1 ? 'this license ends' : `these ${n} licenses end`} now and cannot be requested again.`
+        : `Admin will no longer see this request. ${n === 1 ? 'The license goes' : `The ${n} licenses go`} back to “Ends unless you act”: send a new request before ${fmtDate(g.endDate)}, or ${n === 1 ? 'it ends' : 'they end'} that day.`}</span></p>
+      <div class="slip-actions">
+        <button class="btn btn-danger" data-action="withdraw" data-id="${id}" data-key="wd-yes-${id}">Withdraw request</button>
+        <button class="btn btn-quiet" data-action="cancel-form" data-key="wd-no-${id}">Keep request</button>
+      </div>
+    </div>`;
   }
 
   function renderCustomer(){
@@ -1340,15 +1431,16 @@
       </section>` : '';
 
     const histRows = data.history.map(h => {
-      const renewed = h.outcome === 'renewed';
+      const renewed = h.outcome === 'renewed', withdrawn = h.outcome === 'withdrawn';
       const detail = renewed
         ? `${fmtDate(h.previousEndDate)} → <strong>${fmtDate(h.newEndDate)}</strong>${h.term ? ` · ${TERMS[h.term].label}` : ''}`
-        : esc(h.reason);
+        : withdrawn ? 'The customer withdrew the request before it was processed.' : esc(h.reason);
+      const out = renewed ? ['green','check','Renewed'] : withdrawn ? ['muted','undo','Withdrawn'] : ['red','x','Declined'];
       return `<tr>
         <td class="when">${fmtStamp(h.at)}</td>
         <td>${esc(customerName(h.customerId))}</td>
         <td>${esc(h.plan)} · ${plural(h.count,'license')}</td>
-        <td><span class="outcome t-${renewed ? 'green' : 'red'}">${icon(renewed ? 'check' : 'x',14)} ${renewed ? 'Renewed' : 'Declined'}</span></td>
+        <td><span class="outcome t-${out[0]}">${icon(out[1],14)} ${out[2]}</span></td>
         <td>${detail}</td>
       </tr>`;
     }).join('');
@@ -1656,6 +1748,23 @@
     send.textContent = k ? `Send request for ${plural(k,'license')}` : 'Send request';
     const base = daysUntil(g.endDate) < 0 ? data.simDate : g.endDate;
     document.getElementById(`term-${id}-hint`).textContent = `If renewed, ${k === 1 ? 'it' : 'they'} would run to ${fmtDate(addMonths(base, TERMS[f.term].months))}.`;
+    const status = document.getElementById(`pick-status-${id}`);
+    if (status) {
+      const shown = g.licenses.filter(l => pickMatches(l, f)).length;
+      status.textContent = !pickFiltered(f) ? '' : shown ? `Showing ${shown} of ${n}.` : `No license matches${f.q && f.q.trim() ? ` “${f.q.trim()}”` : ''}. Clear the search or choose Show: All.`;
+      status.classList.toggle('is-empty', pickFiltered(f) && !shown);
+      document.getElementById(`pick-shown-${id}`).hidden = !pickFiltered(f) || !shown;
+    }
+  }
+  // Re-apply the search and Show filter to the checklist rows (no full re-render, so typing keeps focus).
+  function syncPickFilter(){
+    const f = forms.request; if (!f) return;
+    const g = findRow(f.key); if (!g) return;
+    const grid = document.getElementById(`pick-grid-${g.key}`); if (!grid) return;
+    const byId = new Map(g.licenses.map(l => [l.id, l]));
+    grid.querySelectorAll('[data-lic]').forEach(el => { const l = byId.get(el.dataset.lic); el.hidden = !(l && pickMatches(l, f)); });
+    grid.scrollTop = 0;
+    syncRequestForm();
   }
 
   function syncDeclineForm(showError){
@@ -1672,7 +1781,8 @@
     if (forms.request) pendingFocus = `req-${forms.request.key}`;
     else if (forms.decline) pendingFocus = `decline-${forms.decline.id}`;
     else if (forms.bulk) pendingFocus = 'bulk';
-    forms = { request:null, bulk:false, decline:null };
+    else if (forms.withdraw) pendingFocus = `wd-${forms.withdraw}`;
+    forms = { request:null, bulk:false, decline:null, withdraw:null };
     render();
   }
 
@@ -1723,9 +1833,24 @@
       case 'pick-set': {
         const f = forms.request; if (!f) return;
         const g = findRow(f.key); if (!g) return;
-        f.pick = new Set(g.licenses.filter(l => value === 'all' || (value === 'assigned' && l.user)).map(l => l.id));
+        if (value === 'shown-on' || value === 'shown-off') {
+          // Acts only on the licenses the search and Show filter currently display.
+          const shown = g.licenses.filter(l => pickMatches(l, f));
+          shown.forEach(l => value === 'shown-on' ? f.pick.add(l.id) : f.pick.delete(l.id));
+        } else f.pick = new Set(g.licenses.filter(l => value === 'all' || (value === 'assigned' && l.user)).map(l => l.id));
         document.querySelectorAll('[data-pick]').forEach(cb => { cb.checked = f.pick.has(cb.dataset.pick); });
-        syncRequestForm(); break;
+        syncPickFilter(); break;
+      }
+      case 'open-withdraw':
+        if (forms.withdraw === id) { forms.withdraw = null; pendingFocus = `wd-${id}`; }
+        else { forms = { request:null, bulk:false, decline:null, withdraw:id }; pendingFocus = `wd-no-${id}`; }
+        render(); break;
+      case 'withdraw': withdrawRequest(id); break;
+      case 'pick-show': {
+        const f = forms.request; if (!f) return;
+        f.show = value;
+        document.querySelectorAll('[data-action="pick-show"]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.value === value)));
+        syncPickFilter(); break;
       }
       case 'toggle-lics':
         if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
@@ -1813,6 +1938,7 @@
     const t = e.target;
     if (t.dataset.input === 'lg-email') login.email = t.value;
     if (t.dataset.input === 'reason' && forms.decline) { forms.decline.reason = t.value; syncDeclineForm(false); }
+    if (t.dataset.input === 'pick-q' && forms.request) { forms.request.q = t.value; syncPickFilter(); }
   });
 
   document.addEventListener('submit', e => {
@@ -1835,8 +1961,12 @@
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && resetAsk) { e.preventDefault(); resetAsk = false; pendingFocus = 'reset'; render(); return; }
+    // Escape in a filled search field clears the search first; a second Escape closes the form.
+    if (e.key === 'Escape' && forms.request && e.target.dataset && e.target.dataset.input === 'pick-q' && e.target.value) {
+      e.preventDefault(); e.target.value = ''; forms.request.q = ''; syncPickFilter(); return;
+    }
     if (e.key === 'Escape' && notifOpen) { e.preventDefault(); notifOpen = false; pendingFocus = 'bell'; render(); return; }
-    if (e.key === 'Escape' && (forms.request || forms.decline || forms.bulk)) { e.preventDefault(); cancelForms(); return; }
+    if (e.key === 'Escape' && (forms.request || forms.decline || forms.bulk || forms.withdraw)) { e.preventDefault(); cancelForms(); return; }
   });
 
   document.addEventListener('toggle', e => {
@@ -1849,14 +1979,21 @@
     if (e.key !== STORE_KEY) return;
     // Requests this tab already knew (any status), so a reset or an undo elsewhere is not announced as new.
     const known = new Set(data.licenses.filter(l => l.request && l.request.rid).map(l => l.request.rid));
+    const wasPending = new Set(pendingBatches().map(b => b.rid));
     try { data = e.newValue ? normalize(JSON.parse(e.newValue)) : seedData(); } catch (err) { data = seedData(); }
     undos.clear();
     if (forms.request && !findRow(forms.request.key)) forms.request = null;
+    if (forms.withdraw && !(findRow(forms.withdraw) || {}).status) forms.withdraw = null;
     if (forms.decline && !batchLicenses(forms.decline.id).some(l => l.request.status === 'pending')) forms.decline = null;
     render();
     if (ui.signedIn && ui.view === 'admin') {
       pendingBatches().filter(b => !known.has(b.rid)).forEach(b =>
         toast('info', `New renewal request from ${customerName(b.customerId)}`, `${b.plan} · ${plural(b.licenses.length,'license')} · ${TERMS[b.request.term].label}. It is at the top of the bell list and tagged New in the queue.`, 9000));
+      const still = new Set(pendingBatches().map(b => b.rid));
+      data.history.filter(h => h.outcome === 'withdrawn' && wasPending.has(h.rid) && !still.has(h.rid)).forEach(h => {
+        selected.delete(h.rid);
+        toast('info', `${customerName(h.customerId)} withdrew a request`, `${h.plan} · ${plural(h.count,'license')}. It has left the queue and is listed under Processed requests.`, 9000);
+      });
     }
   });
 
