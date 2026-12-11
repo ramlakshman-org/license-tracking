@@ -4,6 +4,17 @@ A clickable prototype of the License Renewal Program workflow: **licenses never 
 
 It is one self-contained file, `index.html`. It needs no build, no server code and no internet connection once loaded.
 
+## Preview v2 (`/v2/`)
+
+A newer version is at [`/v2/`](v2/index.html), next to this one. It adds:
+
+- **Import an Excel (.xlsx) or CSV sheet** with the columns Date, Domain and Quantity. The header can be on any of the first rows, bare account names are accepted, and dates that look like typos are flagged before anything is saved.
+- **Importing again updates instead of adding twice:** later end dates and changed license counts are applied, and an older sheet never moves an end date back.
+- **Catch-up reminders:** customers imported with less than 14 days left can get a reminder at once, if you tick the box.
+- **Customers** pages with each customer's licenses, emails, reminder settings and history.
+
+Its data is separate from this version's, and all of it is made-up sample data.
+
 ## Sign in
 
 Each account sees only its own side. Choose **Use** next to an account on the sign-in screen to fill in the form.
