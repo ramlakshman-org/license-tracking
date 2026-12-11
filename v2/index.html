@@ -2102,7 +2102,16 @@
       const ok = importRows.filter(r => !r.err && !r.same), warn = ok.filter(r => r.warn).length;
       const sameN = importRows.filter(r => r.same).length, updN = ok.filter(r => r.upd).length, newN = ok.length - updN;
       // Customers in this sheet whose licenses end within 14 days and who have an email: they missed the earlier reminders.
-      const soon = new Set(ok.filter(r => Math.round((toUTC(r.end) - toUTC(data.simDate)) / DAY) <= 14 && (r.cid ? (findCust(r.cid) || {}).email : r.admin)).map(r => r.domain)).size;
+      // Who would get a reminder now: the end date each row will have after importing (an update never moves a date
+      // back), within 14 days, with an email and reminders on, and no reminder yet for that date.
+      const had = new Set(data.emails.filter(e => e.kind === 'reminder' && e.key).map(e => e.key.split('|').slice(0, 2).join('|')));
+      const soon = new Set(ok.filter(r => {
+        const end = r.upd && !r.upd.later ? r.upd.end : r.end, left = Math.round((toUTC(end) - toUTC(data.simDate)) / DAY);
+        if (left < 0 || left > 14) return false;
+        const c = r.cid ? findCust(r.cid) : null;
+        if (c) return c.email && (c.remind || []).length && !had.has(`${c.id}|${end}`);
+        return !!r.admin;
+      }).map(r => r.domain)).size;
       return `<div class="imp-sum"><strong>${esc(importName)}</strong> · ${plural(importRows.length,'row')}${newN ? ` · ${fmtN(newN)} new` : ''}${updN ? ` · ${fmtN(updN)} to update` : ''}${sameN ? ` · ${fmtN(sameN)} already up to date` : ''}${warn ? ` · <span class="t-amber">${fmtN(warn)} with a date to check</span>` : ''}${importRows.some(r => r.err) ? ` · ${fmtN(importRows.filter(r => r.err).length)} with a problem` : ''}</div>
         ${ok.some(r => r.rolled) ? `<p class="imp-note">End dates already past move on a month at a time to the next one, because licenses renew month to month.</p>` : ''}
         <table class="hist imp-tbl"><thead><tr><th>Row</th><th>Domain</th><th>Licenses</th><th>End date</th><th>What happens</th></tr></thead><tbody>${importRows.map(r =>
@@ -2156,7 +2165,7 @@
       else cell += ch;
     }
     if (cell || row.length) { row.push(cell); out.push(row); }
-    return out.filter(r => r.some(x => x.trim()));
+    return out.map((r, k) => Object.assign(r, { line: k + 1 })).filter(r => r.some(x => x.trim()));
   }
   function parseDate(s){
     s = String(s || '').trim(); let y, m, d;
@@ -2202,14 +2211,15 @@
     if (rel) { const tg = rel.getAttribute('Target'); path = tg.startsWith('/') ? tg.slice(1) : 'xl/' + tg.replace(/^\.\//, ''); }
     const sheet = await read(path); if (!sheet) throw new Error('no sheet');
     const colNo = ref => { let n = 0; for (const ch of ref.replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
-    return all(xml(sheet), 'row').map(row => {
+    // Each row keeps its row number in Excel (line), so the preview points at the same row the admin sees in Excel.
+    return all(xml(sheet), 'row').map((row, k) => {
       const out = []; let next = 0;
       all(row, 'c').forEach(c => {
         const ref = c.getAttribute('r'), i = ref ? colNo(ref) : next; next = i + 1;
         const type = c.getAttribute('t'), v = all(c, 'v')[0];
         out[i] = type === 's' ? (shared[+(v && v.textContent)] || '') : type === 'inlineStr' ? all(c, 't').map(x => x.textContent).join('') : (v ? v.textContent : '');
       });
-      return Array.from(out, x => x == null ? '' : String(x));
+      return Object.assign(Array.from(out, x => x == null ? '' : String(x)), { line: +row.getAttribute('r') || k + 1 });
     }).filter(r => r.some(x => x.trim()));
   }
 
@@ -2226,12 +2236,12 @@
       if (cc.date >= 0 && cc.domain >= 0 && cc.qty >= 0) { h = i; c = cc; }
     }
     if (h < 0) { importRows = [{ n:1, err:'Could not find the Date, Domain and Quantity columns.' }]; return; }
-    if (rows.length < h + 2) { importRows = [{ n:h + 1, err:'The file has no rows under the header.' }]; return; }
+    if (rows.length < h + 2) { importRows = [{ n:rows[h].line || h + 1, err:'The file has no rows under the header.' }]; return; }
     const seen = new Map(), byDomain = new Map(data.customers.map(x => [x.domain, x]));
     rows.slice(h + 1).forEach((r, i) => {
       const cell = k => c[k] >= 0 ? String(r[c[k]] || '').trim() : '';
       const domain = cell('domain').toLowerCase(), qty = Number(cell('qty').replace(/[, ]/g,'')), raw = parseDate(cell('date'));
-      const row = { n:h + i + 2, domain, qty: Number.isInteger(qty) && qty > 0 ? qty : 0, plan: PLANS.find(p => p.toLowerCase() === cell('plan').toLowerCase()) || PLANS[0], admin: cell('admin') };
+      const row = { n:r.line || h + i + 2, domain, qty: Number.isInteger(qty) && qty > 0 ? qty : 0, plan: PLANS.find(p => p.toLowerCase() === cell('plan').toLowerCase()) || PLANS[0], admin: cell('admin') };
       // A domain like company.example, or a bare account name like brightpath4821 (the real export has many)
       if (!/^[a-z0-9][a-z0-9-]*(\.[a-z0-9-]+)*$/.test(domain)) row.err = 'Domain is not valid';
       else if (!row.qty || row.qty > 5000) row.err = 'Quantity must be 1 to 5,000';
