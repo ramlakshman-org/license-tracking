@@ -29,17 +29,18 @@ Sign-ins live in the viewer's own browser, with passwords stored only as salted 
 
 - **Import an Excel (.xlsx) or CSV sheet** with the columns Date, Domain and Quantity. The header can be on any of the first rows, bare account names are accepted, and dates that look like typos are flagged before anything is saved.
 - **Importing again updates instead of adding twice:** later end dates and changed license counts are applied, and an older sheet never moves an end date back.
-- **Reminder emails** 14, 7 and 3 days before each end date. Customers imported with less than 14 days left can get a reminder at once, if you tick the box.
+- **Email is switched off for now.** Admin and customer use only the portal. Customers see their end dates when they sign in, and anything without a request ends on its end date. Reminder emails and offers come back when a real email service (and later WhatsApp) is connected.
 - **Requests** sorted by how soon the licenses end. Renew or decline each one; declining needs a reason, which the customer sees. The history records which admin acted.
-- **Customers** pages with each customer's licenses, emails, reminder settings, offers and history.
+- **Customers** pages with each customer's licenses, renewal term and history. The list shows who has a portal sign-in and who doesn't.
 - **Customer sign-ins made by admins:** on each customer's page, **Customer Portal sign-in** creates a sign-in with a first password. The person must choose their own password the first time they sign in.
+- **Steps** button at the top of both pages: a short numbered guide to that side's workflow. The next step is highlighted, finished steps are ticked, and each step opens the right screen.
 - **Named admins:** the **Team** tab adds admins, resets passwords and switches sign-ins off.
 
 ## Demo controls
 
 The dark strip at the top changes the simulated date. On a phone, it folds behind **Demo tools**.
 
-- **+1 Day** and **+7 Days** move the date forward, so reminders go out and licenses with no request end.
+- **+1 Day** and **+7 Days** move the date forward, so licenses with no request end.
 - **Simulate End Date Passed** jumps past the next end date.
 - **Reset Demo Data** starts over, after asking you to confirm.
 - **Walkthrough** shows the whole workflow in six steps, signing in and moving between the two pages for you.

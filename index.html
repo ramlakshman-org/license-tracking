@@ -293,6 +293,28 @@
   .notif-item strong{color:var(--ink);font-weight:600}
   .notif-item .dot{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px}
   .notif-item.is-new{color:var(--ink)}
+  /* Steps: each side's workflow as a short numbered guide. The next step is highlighted, finished ones are ticked. */
+  .steps-wrap{position:relative;display:flex}
+  .steps-btn{display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:1px solid var(--rule-strong);border-radius:4px;background:var(--sheet);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .steps-btn:hover{border-color:var(--ink-2)}
+  .steps-btn .steps-n{color:var(--muted);font-weight:400}
+  .steps-panel{position:absolute;right:0;top:calc(100% + 10px);width:410px;background:var(--sheet);border:1px solid var(--rule-strong);border-radius:6px;box-shadow:0 10px 28px rgba(22,32,46,.18);z-index:40;color:var(--ink);font-size:14px;text-align:left}
+  .steps-head{padding:12px 14px;border-bottom:1px solid var(--rule)}
+  .steps-head h2{font-size:14px;font-weight:600}
+  .steps-head p{color:var(--muted);font-size:13px;margin-top:2px}
+  .steps-panel ol{list-style:none;margin:0;padding:0;max-height:min(70vh,520px);overflow:auto}
+  .step{display:grid;grid-template-columns:26px 1fr;column-gap:10px;padding:12px 14px}
+  .step + .step{border-top:1px solid var(--rule)}
+  .step .sn{grid-row:span 3;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--rule-strong);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--ink-2);background:var(--sheet)}
+  .step.info .sn{border-style:dashed}
+  .step.done .sn{background:var(--green);border-color:var(--green);color:#fff}
+  .step.next{background:#eef4fc;box-shadow:inset 3px 0 0 var(--blue)}
+  .step.next .sn{background:var(--blue);border-color:var(--blue);color:#fff}
+  .step h3{font-size:14px;font-weight:600;line-height:1.4}
+  .step.done h3{color:var(--ink-2)}
+  .step p{color:var(--ink-2);font-size:13px;line-height:1.45;margin-top:2px}
+  .step .st-go{justify-self:start;margin-top:8px}
+  .step .st-tag{font-size:12px;font-weight:600;color:var(--blue);margin-left:6px}
   .notif-item.is-new .dot{background:var(--blue)}
   .ni-meta{margin-top:3px;color:var(--muted);font-size:12px}
   .notif-empty{padding:16px 14px;color:var(--muted);font-size:13px}
@@ -510,6 +532,8 @@
     .picker{position:relative}
     .notif-wrap{position:static}
     .notif{left:0;right:0;width:auto;top:calc(100% + 4px)}
+    .steps-wrap{position:static}
+    .steps-panel{left:0;right:0;width:auto;top:calc(100% + 4px)}
     main{padding:18px 16px 48px}
     .headline{font-size:26px}
     .lede{margin-top:8px;font-size:14px}
@@ -749,6 +773,9 @@
   const UNDO_MS = 10000;
   const TERMS = { '1m': { label:'1 month', months:1 }, '3m': { label:'3 months', months:3 }, '6m': { label:'6 months', months:6 }, '1y': { label:'1 year', months:12 } };
   const REMIND_DAYS = [14, 7, 3];   // automatic reminder emails, days before an end date
+  /* Email is switched off until a real email service (and later WhatsApp) is connected: admin and customer use only
+     the portal. Off, no reminder or offer is created and every email screen is hidden. Set to true to bring them back. */
+  const EMAIL_ON = false;
   const bucketOf = d => d <= 3 ? 'd3' : d <= 7 ? 'd7' : d <= 14 ? 'd14' : 'later';
 
   const CUSTOMERS = [
@@ -899,6 +926,7 @@
     return by;
   }
   function sendDueReminders(d, from, to){
+    if (!EMAIL_ON) return [];
     const sent = [], by = endsByCustomer(d), keys = new Set(d.emails.map(e => e.key).filter(Boolean));
     d.customers.forEach(c => {
       if (!c.email) return;
@@ -923,6 +951,7 @@
   /* A customer added or imported with less time left than their earliest reminder day missed the automatic
      reminders. Send one reminder now for each such end date that has had none, so nobody's licenses end unannounced. */
   function sendCatchUp(d, ids){
+    if (!EMAIL_ON) return [];
     const sent = [], by = endsByCustomer(d), cust = new Map(d.customers.map(c => [c.id, c]));
     const had = new Set(d.emails.filter(e => e.kind === 'reminder' && e.key).map(e => e.key.split('|').slice(0, 2).join('|')));
     ids.forEach(id => {
@@ -1049,6 +1078,7 @@
   const subLicenses = sub => data.licenses.filter(l => l.sub === sub);
   const subPlan = sub => (data.licenses.find(l => l.sub === sub) || {}).plan || sub;
   let notifOpen = false;
+  let stepsOpen = false;        // the Steps guide in the header
   let acctOpen = false;         // the menu under the signed-in name: Change password, Sign out
   let resetAsk = false;   // "Reset Demo Data" waits for a second, explicit click before wiping every request
   let adminQ = '';        // Admin queue search text (this tab only)
@@ -1467,6 +1497,7 @@
          <button class="tab" data-action="admin-page" data-value="team" data-key="tab-team" aria-pressed="${ap === 'team'}">Team</button>`
       : `<span class="tab role" data-key="role">Customer Portal</span>`;
     document.getElementById('picker').innerHTML = `
+      ${stepsGuide()}
       ${ui.view === 'admin' ? bell() : ''}
       <span class="acct-wrap">
         <button class="who" data-action="acct-toggle" data-key="acct" aria-expanded="${acctOpen}" aria-controls="acct-menu" title="${esc(a.login || '')}"><span class="who-t"><span class="who-role">${ui.view === 'admin' ? 'Admin Panel' : 'Customer Portal'}</span><span class="who-lbl">Signed in as </span><strong>${ui.view === 'admin' ? `<span class="who-name">${esc(a.name || '')}</span>`
@@ -1477,6 +1508,55 @@
           <button class="am-item" data-action="sign-out" data-key="sign-out">Sign out</button>
         </div>
       </span>`;
+  }
+
+  // Steps: the workflow for this side, in order. Ticks come from the data, so they stay true across sign-ins and tabs.
+  function stepList(){
+    if (ui.view === 'admin') {
+      const fromSheet = new Set(data.licenses.filter(l => l.src).map(l => l.customerId)), waiting = pendingBatches().length;
+      return [
+        { t:'Import your Excel sheet', d:'Customers › Import sheet. Check the preview: rows with a date to check or a problem are flagged. Then click Import.',
+          done:fromSheet.size > 0, go:'import', b:'Open import' },
+        { t:'Add a contact to a new customer', d:'Open the customer and click Edit details: add the person’s name and email. Their sign-in uses that email.',
+          done:data.customers.some(c => c.fromSheet && c.contact && c.email), go:'customers', b:'Open customers' },
+        { t:'Create their sign-in', d:'On the customer page, under Customer Portal sign-in. Give them the first password by phone; they choose their own when they sign in.',
+          done:data.users.some(u => u.role === 'customer' && u.by), go:'customers', b:'Open customers' },
+        { t:'Renew or decline requests', d:waiting ? `${plural(waiting,'request')} waiting, soonest end date first. Declining needs a reason the customer sees.` : 'Nothing waiting right now. New requests show here and on the bell.',
+          done:!waiting, go:'queue', b:'Open requests' },
+        EMAIL_ON ? { t:'Reminders go out by themselves', d:'14, 7 and 3 days before each end date, only for licenses with no request. Anything not requested ends on its end date.', info:true }
+          : { t:'No request means the licenses end', d:'Customers see their end dates in the portal. Anything with no request ends on its end date; nobody has to act.', info:true }
+      ];
+    }
+    const mine = custLicenses(ui.customerId).map(l => getStatus(l)), need = mine.filter(canRequest).length;
+    return [
+      { t:'See what ends and when', d:'Your licenses are grouped by how soon they end. Red ends within 14 days.', info:true },
+      { t:'Request renewal for what you keep', d:need ? `${plural(need,'license')} ${need === 1 ? 'ends' : 'end'} unless you ask. Click Request renewal, choose the term, tick the licenses, send.` : 'Nothing needs a request right now.',
+        done:!need, go:'request', b:need ? 'Go to the first one' : '' },
+      { t:'See CloudSwift’s answer', d:'Renewed, or declined with a reason, shows on the plan. Until then you can withdraw a request.',
+        done:data.history.some(h => h.customerId === ui.customerId && (h.outcome === 'renewed' || h.outcome === 'declined')) },
+      EMAIL_ON ? { t:'No reply means the licenses end', d:'Anything you don’t request ends on its end date. CloudSwift emails you 14, 7 and 3 days before.', info:true, go:'mail', b:'See emails' }
+        : { t:'No request means the licenses end', d:'Anything you don’t request ends on its end date. Check back here before your end dates.', info:true }
+    ];
+  }
+  function stepsGuide(){
+    const list = stepList(), tasks = list.filter(x => !x.info), doneN = tasks.filter(x => x.done).length;
+    const next = list.findIndex(x => !x.info && !x.done);
+    const items = list.map((x, i) => {
+      const cls = x.info ? 'info' : x.done ? 'done' : i === next ? 'next' : '';
+      return `<li class="step ${cls}" data-key="step-${i + 1}">
+        <span class="sn" aria-hidden="true">${x.done ? icon('check',13) : i + 1}</span>
+        <h3><span class="sr-only">Step ${i + 1}${x.done ? ', done' : i === next ? ', next' : ''}: </span>${esc(x.t)}${i === next ? '<span class="st-tag" aria-hidden="true">Next</span>' : ''}</h3>
+        <p>${esc(x.d)}</p>
+        ${x.go && x.b ? `<button class="btn ${i === next ? 'btn-primary' : 'btn-quiet'} btn-sm st-go" data-action="step-go" data-value="${x.go}" data-key="step-go-${i + 1}">${esc(x.b)}</button>` : ''}
+      </li>`;
+    }).join('');
+    return `<span class="steps-wrap">
+      <button class="steps-btn" data-action="steps-toggle" data-key="steps" aria-expanded="${stepsOpen}" aria-controls="steps-panel">Steps<span class="steps-n">${doneN}/${tasks.length}</span><span class="sr-only"> done</span></button>
+      ${stepsOpen ? `<div class="steps-panel" id="steps-panel" role="dialog" aria-labelledby="steps-title">
+        <div class="steps-head"><h2 id="steps-title" tabindex="-1" data-key="steps-title">${ui.view === 'admin' ? 'Admin steps' : 'Your steps'}</h2><p>Follow these in order. Ticks appear as each one is done.</p></div>
+        <ol>${items}</ol>
+      </div>` : ''}
+    </span>`;
   }
 
   // Admin notifications: the bell counts requests Admin has not read; its list holds every waiting request, newest first.
@@ -1624,6 +1704,7 @@
 
   // The offer a customer can still use, if any.
   function activeOffer(cid){
+    if (!EMAIL_ON) return null;
     return data.emails.find(e => e.customerId === cid && e.kind === 'offer' && toUTC(e.until) >= toUTC(data.simDate)) || null;
   }
 
@@ -1765,6 +1846,7 @@
         <button class="btn btn-quiet btn-sm" data-action="open-request" data-id="${first.g.key}" data-key="offer-go">Choose licenses</button></div>` : '';
     }
     function myEmails(){
+      if (!EMAIL_ON) return '';
       const list = data.emails.filter(e => e.customerId === ui.customerId);
       return `<details class="history" id="mailDetails" ${ui.mailOpen ? 'open' : ''}>
         <summary>${icon('chevron',16).replace('<svg','<svg class="chev"')}<h2>Emails from CloudSwift</h2><span class="g-meta">${list.length}</span></summary>
@@ -1965,7 +2047,7 @@
   }
 
   function sendManual(cid, kind, opts){
-    const c = findCust(cid); if (!c) return null;
+    const c = EMAIL_ON && findCust(cid); if (!c) return null;
     const s = custSummary(c);
     if (!s.need.length) { toast('info', 'Nothing to remind about', `${c.name} has no license waiting for a request.`); return null; }
     const m = mailFor(c, kind, Object.assign({ list:s.need, end:s.nextNeed, today:data.simDate }, opts || {}));
@@ -2055,7 +2137,9 @@
     if (s.waiting.length) lines.push(`<p class="cl-state t-blue">${icon('send',15)}<span>${plural(s.waiting.length,'license')} waiting for you</span></p>`);
     if (!lines.length) lines.push(`<p class="cl-state t-green">${icon('check',15)}<span>Nothing to do</span></p>`);
     const m = s.mails[0];
-    const mail = m ? `<p class="cl-mail">${m.kind === 'offer' ? 'Offer' : m.catchup ? 'Reminder on adding' : m.auto ? 'Automatic reminder' : 'Reminder'} · ${fmtDate(m.at)}<small>${esc(m.subject)}</small></p>` : `<p class="cl-mail">No emails yet</p>`;
+    const login = data.users.find(u => u.role === 'customer' && u.customerId === c.id && u.active);
+    const mail = !EMAIL_ON ? `<p class="cl-mail">${login ? `Portal sign-in${login.lastIn ? '' : '<small>not used yet</small>'}` : '<span class="tag-warn">No portal sign-in</span>'}</p>`
+      : m ? `<p class="cl-mail">${m.kind === 'offer' ? 'Offer' : m.catchup ? 'Reminder on adding' : m.auto ? 'Automatic reminder' : 'Reminder'} · ${fmtDate(m.at)}<small>${esc(m.subject)}</small></p>` : `<p class="cl-mail">No emails yet</p>`;
     return `<div class="row cl-row" data-row="cust-${c.id}" data-open="${c.id}">
       <div class="cl-who"><button class="cl-name" data-action="open-cust" data-value="${c.id}" data-key="oc-${c.id}">${esc(c.name)}</button>
         <p class="sub">${esc(c.domain)}${c.contact ? ` · ${esc(c.contact)}` : ''}${c.type !== 'Customer' ? ` · ${esc(c.type)}` : ''}${!c.contact || !c.email ? ` <span class="tag-warn">${c.email ? 'Add contact' : 'No email'}</span>` : ''}</p></div>
@@ -2063,7 +2147,7 @@
       <div class="cl-days">${days}</div>
       <div class="cl-st">${lines.join('')}</div>
       <div class="cl-ml">${mail}</div>
-      <div class="cl-act">${s.need.length ? `<button class="btn btn-quiet btn-sm" data-action="quick-remind" data-value="${c.id}" data-key="qr-${c.id}">${icon('mail',14)} Remind</button>` : ''}<button class="cl-open" data-action="open-cust" data-value="${c.id}" data-key="ocb-${c.id}">Open${icon('chevron',14)}<span class="sr-only"> ${esc(c.name)}</span></button></div>
+      <div class="cl-act">${EMAIL_ON && s.need.length ? `<button class="btn btn-quiet btn-sm" data-action="quick-remind" data-value="${c.id}" data-key="qr-${c.id}">${icon('mail',14)} Remind</button>` : ''}<button class="cl-open" data-action="open-cust" data-value="${c.id}" data-key="ocb-${c.id}">Open${icon('chevron',14)}<span class="sr-only"> ${esc(c.name)}</span></button></div>
     </div>`;
   }
 
@@ -2087,11 +2171,12 @@
         : `${plural(all.length,'customer')}. Nothing ends in the next 14 days without a request.`;
     const fb = (k, t) => `<button data-action="cust-filter" data-value="${k}" data-key="cf-${k}" aria-pressed="${custF === k}">${t}<span class="n">${fmtN(counts[k])}</span></button>`;
     const remindable = shown.filter(x => x.s.need.length);
-    const many = ['d3','d7','d14'].includes(custF) && remindable.length
+    const many = EMAIL_ON && ['d3','d7','d14'].includes(custF) && remindable.length
       ? `<button class="btn btn-quiet btn-sm" data-action="remind-many" data-key="remind-many">${icon('mail',14)} Email a reminder to ${plural(remindable.length,'customer')}</button>` : '';
     return `
       <h1 class="headline" id="cust-title" data-key="cust-title" tabindex="-1">${headline}</h1>
-      <p class="lede">Open a customer to see their own page: licenses, end dates, emails and history. <strong>Reminder emails go out by themselves</strong> 14, 7 and 3 days before an end date, only for licenses with no request.</p>
+      <p class="lede">${EMAIL_ON ? 'Open a customer to see their own page: licenses, end dates, emails and history. <strong>Reminder emails go out by themselves</strong> 14, 7 and 3 days before an end date, only for licenses with no request.'
+        : 'Open a customer to see their own page: licenses, end dates, portal sign-in and history. Customers see their end dates in the Customer Portal. <strong>Anything without a request ends on its end date.</strong>'}</p>
       <p class="tally">${fmtN(totalLive)} licenses in service · ${fmtN(totalNeed)} with no request yet · ${pendingBatches().length} ${pendingBatches().length === 1 ? 'request' : 'requests'} in the queue</p>
       <div class="toolbar">
         <label class="pf-field"><span class="pf-label">Find a customer</span>
@@ -2148,7 +2233,7 @@
     const dom = String(v.domain || '').trim().toLowerCase();
     if (!/^[a-z0-9][a-z0-9-]*(\.[a-z0-9-]+)*$/.test(dom)) e.domain = 'Enter a domain like company.example, or the account name.';
     else if (data.customers.some(c => c.domain === dom && c.id !== selfId)) e.domain = 'Another customer already uses this domain.';
-    if (!v.contact || v.contact.trim().length < 2) e.contact = 'Enter who should get the renewal emails.';
+    if (!v.contact || v.contact.trim().length < 2) e.contact = 'Enter the name of the main contact.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v.email || '').trim())) e.email = 'Enter an email address like name@company.example.';
     return e;
   }
@@ -2165,7 +2250,7 @@
 
   function renderCustPage(c){
     const s = custSummary(c), d = s.dNeed;
-    const mf = forms.mail && forms.mail.cid === c.id, ef = forms.edit && forms.edit.cid === c.id;
+    const mf = EMAIL_ON && forms.mail && forms.mail.cid === c.id, ef = forms.edit && forms.edit.cid === c.id;
     const tiles = [
       ['In service', fmtN(s.live), `licenses · renews ${EVERY[c.period]}`, ''],
       ['Next end date', s.nextLive ? fmtDate(s.nextLive).slice(0,6) : '—', s.nextLive ? `${fmtDate(s.nextLive)} · ${relDays(daysUntil(s.nextLive))}` : 'no licenses in service', ''],
@@ -2206,9 +2291,9 @@
       <fieldset class="fld"><legend class="field-label">Renews every</legend><div class="seg">${Object.entries(TERMS).map(([k,t]) =>
         `<label><input type="radio" name="cp-${c.id}" value="${k}" data-input="cust-period" data-key="cp-${k}" ${c.period === k ? 'checked' : ''}><span>${t.label}</span></label>`).join('')}</div>
         <p class="hint">The term picked for them when they request renewal. They can still change it.</p></fieldset>
-      <fieldset class="fld"><legend class="field-label">Automatic reminder emails, days before the end date</legend><div class="checks">${REMIND_DAYS.map(T =>
+      ${EMAIL_ON ? `<fieldset class="fld"><legend class="field-label">Automatic reminder emails, days before the end date</legend><div class="checks">${REMIND_DAYS.map(T =>
         `<label><input type="checkbox" data-input="cust-remind" value="${T}" data-key="cr-${T}" ${(c.remind || []).includes(T) ? 'checked' : ''}> ${T} days</label>`).join('')}</div>
-        <p class="hint">Only for licenses with no request. No reply means the licenses end.</p></fieldset>
+        <p class="hint">Only for licenses with no request. No reply means the licenses end.</p></fieldset>` : ''}
     </div>`;
 
     const editErr = ef && forms.edit.tried ? custErrors(forms.edit, c.id) : {};
@@ -2224,15 +2309,15 @@
           <p class="sub dots"><span class="d">${esc(c.type)}</span><span class="d">${esc(c.domain)}</span>${c.contact ? `<span class="d">${esc(c.contact)}</span>` : `<span class="d"><span class="tag-warn">Add contact name</span></span>`}${c.email ? `<span class="d">${esc(c.email)}</span>` : `<span class="d"><span class="tag-warn">No email: reminders can't go out</span></span>`}<span class="d">customer since ${fmtDate(c.added)}</span></p></div></div>
         <div class="acts">
           <button class="btn btn-quiet" data-action="open-edit" data-key="open-edit" aria-expanded="${ef}">Edit details</button>
-          <button class="btn btn-quiet" data-action="open-mail" data-value="offer" data-key="open-offer" ${s.need.length ? '' : 'disabled'} aria-expanded="${mf && forms.mail.kind === 'offer'}">${icon('tag',15)} Send offer</button>
-          <button class="btn btn-primary" data-action="open-mail" data-value="reminder" data-key="open-reminder" ${s.need.length ? '' : 'disabled'} aria-expanded="${mf && forms.mail.kind === 'reminder'}">${icon('mail',15)} Send reminder</button>
+          ${EMAIL_ON ? `<button class="btn btn-quiet" data-action="open-mail" data-value="offer" data-key="open-offer" ${s.need.length ? '' : 'disabled'} aria-expanded="${mf && forms.mail.kind === 'offer'}">${icon('tag',15)} Send offer</button>
+          <button class="btn btn-primary" data-action="open-mail" data-value="reminder" data-key="open-reminder" ${s.need.length ? '' : 'disabled'} aria-expanded="${mf && forms.mail.kind === 'reminder'}">${icon('mail',15)} Send reminder</button>` : ''}
         </div>
       </div>
       ${mf ? mailForm(c, s) : ''}${editSlip}
       <div class="tiles">${tiles}</div>
-      <section class="group" aria-labelledby="cp-tl"><div class="g-head"><h2 id="cp-tl">Reminder emails${s.nextNeed ? ` · for ${fmtDate(s.nextNeed)}` : ''}</h2><span class="g-meta">sent by themselves; no reply means the licenses end</span><button class="g-link" data-action="jump" data-value="cp-set" data-focus="cr-14" data-key="tl-change">Change reminders</button></div>${tl}</section>
+      ${EMAIL_ON ? `<section class="group" aria-labelledby="cp-tl"><div class="g-head"><h2 id="cp-tl">Reminder emails${s.nextNeed ? ` · for ${fmtDate(s.nextNeed)}` : ''}</h2><span class="g-meta">sent by themselves; no reply means the licenses end</span><button class="g-link" data-action="jump" data-value="cp-set" data-focus="cr-14" data-key="tl-change">Change reminders</button></div>${tl}</section>` : ''}
       <section class="group" aria-labelledby="cp-lic"><div class="g-head"><h2 id="cp-lic">Licenses</h2><span class="g-meta">${plural(groups.length,'group')} · soonest end date first</span><button class="btn btn-quiet btn-sm" data-action="go-add" data-value="import" data-key="cp-import">${icon('upload',14)} Import more</button></div>${licTable}</section>
-      <section class="group" aria-labelledby="cp-mail"><div class="g-head"><h2 id="cp-mail">Emails sent</h2><span class="g-meta">${s.mails.length}</span></div>${mailRows}</section>
+      ${EMAIL_ON ? `<section class="group" aria-labelledby="cp-mail"><div class="g-head"><h2 id="cp-mail">Emails sent</h2><span class="g-meta">${s.mails.length}</span></div>${mailRows}</section>` : ''}
       <section class="group" aria-labelledby="cp-hist"><div class="g-head"><h2 id="cp-hist">Processed requests</h2><span class="g-meta">${data.history.filter(h => h.customerId === c.id).length}</span></div>${histTable(data.history.filter(h => h.customerId === c.id))}</section>
       ${custLogins(c)}
       <section class="group" aria-labelledby="cp-set"><div class="g-head"><h2 id="cp-set">Renewal settings</h2><span class="g-meta">for ${esc(c.name)} only</span></div>${settings}</section>`;
@@ -2257,7 +2342,7 @@
       // Who would get a reminder now: the end date each row will have after importing (an update never moves a date
       // back), within 14 days, with an email and reminders on, and no reminder yet for that date.
       const had = new Set(data.emails.filter(e => e.kind === 'reminder' && e.key).map(e => e.key.split('|').slice(0, 2).join('|')));
-      const soon = new Set(ok.filter(r => {
+      const soon = !EMAIL_ON ? 0 : new Set(ok.filter(r => {
         const end = r.upd && !r.upd.later ? r.upd.end : r.end, left = Math.round((toUTC(end) - toUTC(data.simDate)) / DAY);
         if (left < 0 || left > 14) return false;
         const c = r.cid ? findCust(r.cid) : null;
@@ -2275,7 +2360,7 @@
     return `
       <button class="back" data-action="admin-page" data-value="customers" data-key="back-add">${icon('arrow',15)} All customers</button>
       <h1 class="headline" id="add-title" data-key="add-title" tabindex="-1">Add customers</h1>
-      <p class="lede">Add one customer by hand, or import your sheet to add many at once. Reminder emails start from the day they are added.</p>
+      <p class="lede">Add one customer by hand, or import your sheet to add many at once.${EMAIL_ON ? ' Reminder emails start from the day they are added.' : ''}</p>
       <div class="add-grid${importRows ? ' has-preview' : ''}">
         <section class="card" aria-labelledby="one-h"><h2 id="one-h">One customer</h2><p class="hint">Their first licenses can be added now; import more later.</p>
           ${custFields(v, 'add', errs, true)}
@@ -2466,7 +2551,7 @@
     addDraft = null;
     ui.adminPage = 'customer'; ui.adminCust = c.id; pendingFocus = 'cp-title';
     commit(); window.scrollTo({ top:0 });
-    toast('success', 'Customer added', `${c.name} · ${plural(Number(v.qty),'license')} ending ${fmtDate(v.end)}. Reminder emails are on for 14, 7 and 3 days before.${mails.length ? ` A reminder went out today.` : ''}`);
+    toast('success', 'Customer added', `${c.name} · ${plural(Number(v.qty),'license')} ending ${fmtDate(v.end)}. ${EMAIL_ON ? 'Reminder emails are on for 14, 7 and 3 days before.' : 'Create their portal sign-in on their page.'}${mails.length ? ` A reminder went out today.` : ''}`);
   }
   function doImport(){
     const ok = (importRows || []).filter(r => !r.err && !r.same); if (!ok.length) return;
@@ -2491,7 +2576,7 @@
         return;
       }
       let c = byDomain.get(r.domain);
-      if (!c) { c = newCustomer({ name:r.company, domain:r.domain, contact:'', email:r.admin, type:'Customer', period:'1m' }); made.push(c); byDomain.set(c.domain, c); }
+      if (!c) { c = newCustomer({ name:r.company, domain:r.domain, contact:'', email:r.admin, type:'Customer', period:'1m' }); c.fromSheet = true; made.push(c); byDomain.set(c.domain, c); }
       addSub(c.id, r.plan, r.qty, r.end, subs, c, r.src); touched.add(c.id); added += r.qty;
     });
     if (drop.size) data.licenses = data.licenses.filter(l => !drop.has(l.id));
@@ -2544,7 +2629,7 @@
       <div class="start">
         <h1 class="headline" data-key="start-title" tabindex="-1">${admin ? 'Sign in to the Admin Panel' : 'Sign in to the Customer Portal'}</h1>
         <p class="lede">${admin
-          ? 'For CloudSwift staff: renewal requests, customers and reminders. Sign in with your own email and password.'
+          ? `For CloudSwift staff: renewal requests${EMAIL_ON ? ', customers and reminders' : ' and customers'}. Sign in with your own email and password.`
           : 'See which of your Microsoft 365 licenses are ending and ask CloudSwift to renew the ones you want to keep. <strong>Licenses never renew on their own.</strong>'}</p>
         <div class="login">
           <form class="login-form" data-form="login" novalidate autocomplete="off">
@@ -2572,7 +2657,7 @@
         </div>
         <div class="si-tour">
           <button class="btn btn-quiet" data-action="tour-start" data-key="tour-start">Start the guided walkthrough</button>
-          <p>Shows the whole renewal workflow, from first reminder to renewed or ended, in about two minutes. It signs in with the demo sign-ins for you, moves between the customer and admin pages, and starts from fresh sample data.</p>
+          <p>Shows the whole renewal workflow, from license monitored to renewed or ended, in about two minutes. It signs in with the demo sign-ins for you, moves between the customer and admin pages, and starts from fresh sample data.</p>
         </div>
         <p class="si-note">Prototype sign-in: logins are kept in this browser, with passwords stored only as hashes. It shows how sign-in works but is not real security; in the live system passwords are checked on a server. The demo sign-ins are listed in the README. ${admin
           ? `Customers sign in on the <a href="${OTHER_URL}" data-key="go-other">Customer Portal page</a>.`
@@ -2956,6 +3041,7 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-action]');
     if (notifOpen && !e.target.closest('.notif-wrap')) { notifOpen = false; render(); }
+    if (stepsOpen && !e.target.closest('.steps-wrap')) { stepsOpen = false; render(); }
     if (acctOpen && !e.target.closest('.acct-wrap')) { acctOpen = false; render(); }
     if (resetAsk && !e.target.closest('.reset-ask')) { resetAsk = false; renderDemoBar(); }
     const openRow = e.target.closest('[data-open]');
@@ -3047,7 +3133,7 @@
         pendingFocus = `lics-${id}`; render(); break;
       case 'fp-cancel': login = { email:'', error:'' }; pendingFocus = 'lg-email'; render(); break;
       case 'acct-toggle':
-        acctOpen = !acctOpen; notifOpen = false; pendingFocus = acctOpen ? 'open-pw' : 'acct'; render(); break;
+        acctOpen = !acctOpen; notifOpen = false; stepsOpen = false; pendingFocus = acctOpen ? 'open-pw' : 'acct'; render(); break;
       case 'open-pw':
         ui.pwOpen = true; acctOpen = false; pwForm = { err:{} }; clearTransient(); notifOpen = false;
         pendingFocus = 'pw-cur'; saveUI(); render(); window.scrollTo({ top:0 }); break;
@@ -3136,7 +3222,7 @@
       case 'reset-no': resetAsk = false; pendingFocus = 'reset'; render(); break;
       case 'reset-yes': resetAsk = false; pendingFocus = 'reset'; resetDemo(); break;
       case 'sign-out':
-        ui.signedIn = false; ui.account = null; ui.pwOpen = false; acctOpen = false; clearTransient(); clearToasts(); notifOpen = false; pendingFocus = 'lg-email';
+        ui.signedIn = false; ui.account = null; ui.pwOpen = false; acctOpen = false; stepsOpen = false; clearTransient(); clearToasts(); notifOpen = false; pendingFocus = 'lg-email';
         login = { email:'', error:'' };
         saveUI(); render(); window.scrollTo({ top:0 }); break;
       case 'tour-start':
@@ -3156,8 +3242,27 @@
         ui.tour.cur = TOUR[Math.min(TOUR.length - 1, i + 1)].id; pendingFocus = 'tour-show'; saveUI(); render(); break;
       }
       case 'tour-show': tourShow(value); break;
+      case 'steps-toggle':
+        stepsOpen = !stepsOpen; notifOpen = false; acctOpen = false; pendingFocus = stepsOpen ? 'steps-title' : 'steps'; render(); break;
+      case 'step-go': {
+        stepsOpen = false; ui.pwOpen = false; pwNotice = null;
+        if (value === 'import') {
+          ui.adminPage = 'add'; addDraft = freshDraft(); importRows = null; forms = { request:null, bulk:false, decline:null };
+          pendingFocus = 'import-sample'; saveUI(); render(); spotlight('#import-card');
+        } else if (value === 'customers' || value === 'queue') {
+          ui.adminPage = value; adminQ = ''; forms = { request:null, bulk:false, decline:null }; saveUI(); render(); window.scrollTo({ top:0 });
+        } else if (value === 'request') {
+          ui.filter = 'all'; saveUI(); render();
+          const r = document.querySelector('[data-action="open-request"]');
+          if (r) { r.scrollIntoView({ block:'center' }); r.focus(); }
+        } else if (value === 'mail') {
+          ui.mailOpen = true; saveUI(); render();
+          const m = document.getElementById('mailDetails'); if (m) { m.open = true; m.scrollIntoView({ block:'start' }); }
+        }
+        break;
+      }
       case 'notif-toggle': {
-        notifOpen = !notifOpen;
+        notifOpen = !notifOpen; stepsOpen = false; acctOpen = false;
         const first = batchesNewest()[0];
         pendingFocus = notifOpen ? (first ? `notif-${first.id}` : 'bell') : 'bell';
         render(); break;
@@ -3239,6 +3344,7 @@
     if (e.key === 'Escape' && e.target.dataset && e.target.dataset.input === 'admin-q' && adminQ) {
       e.preventDefault(); adminQ = ''; pendingFocus = 'admin-q'; render(); return;
     }
+    if (e.key === 'Escape' && stepsOpen) { e.preventDefault(); stepsOpen = false; pendingFocus = 'steps'; render(); return; }
     if (e.key === 'Escape' && acctOpen) { e.preventDefault(); acctOpen = false; pendingFocus = 'acct'; render(); return; }
     if (e.key === 'Escape' && notifOpen) { e.preventDefault(); notifOpen = false; pendingFocus = 'bell'; render(); return; }
     if (e.key === 'Escape' && (forms.request || forms.decline || forms.bulk || forms.withdraw || forms.mail || forms.edit || forms.user)) { e.preventDefault(); cancelForms(); return; }
