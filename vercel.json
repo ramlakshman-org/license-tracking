@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    { "source": "/v2", "destination": "/", "permanent": false },
+    { "source": "/v2/", "destination": "/", "permanent": false },
+    { "source": "/v2/index.html", "destination": "/", "permanent": false },
+    { "source": "/v2/admin", "destination": "/admin/", "permanent": false },
+    { "source": "/v2/admin/", "destination": "/admin/", "permanent": false },
+    { "source": "/v2/admin/index.html", "destination": "/admin/", "permanent": false }
+  ]
+}

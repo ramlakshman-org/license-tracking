@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>License Renewal Program (Preview v2)</title>
+<title>License Renewal Program</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b2430'/%3E%3Cpath d='M9 16a7 7 0 0 1 12-4.9M23 16a7 7 0 0 1-12 4.9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M21.5 7v4.6h-4.6M10.5 25v-4.6h4.6' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -563,19 +563,18 @@
     .brand{gap:8px}
     .program{padding:2px 6px;font-size:11px}
   }
-  /* ---------- Preview v2: Customers, one page per customer, add / import, emails and offers ---------- */
+  /* ---------- Customers, one page per customer, add / import, emails and offers ---------- */
   /* Admin header has two tabs and a bell: make room before the tabs move to their own row at 980px. */
   @media (max-width:1200px){ body.is-admin .program{display:none} body.is-admin .who-lbl{display:none} body.is-admin .tabs{margin-left:20px;gap:20px} }
   .tq-short{display:none}
   @media (max-width:400px){ .tq-long{display:none} .tq-short{display:inline} body.is-admin .tabs{gap:14px} }
-  @media (max-width:360px){ .wordmark{font-size:15px} .v2-flag{padding:2px 5px;letter-spacing:.02em} }
+  @media (max-width:360px){ .wordmark{font-size:15px} }
   .hist .outcome.imp-warn{display:flex;margin-top:3px;white-space:normal}
   .cl-more{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0;color:var(--muted);font-size:13px}
   .imp-same{color:var(--muted)}
   .imp-catch{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;font-size:14px;line-height:1.45}
   .imp-catch input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--blue)}
   .imp-sum .t-amber{color:var(--amber-ink);font-weight:600}
-  .v2-flag{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#4a3200;background:#ffd98a;padding:2px 7px;border-radius:3px;white-space:nowrap}
   .tab{cursor:pointer}
   .tab .tab-count{margin-left:2px}
   .back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:6px 0;color:var(--blue);font-weight:600;font-size:14px;margin-bottom:10px}
@@ -713,7 +712,7 @@
     <div class="brand">
       <svg class="mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#16202e"/><rect x="5" y="13" width="14" height="3" rx="1.5" fill="#5d6b80"/><rect x="5" y="13" width="9" height="3" rx="1.5" fill="#fff"/><rect x="12" y="10" width="5" height="9" rx="1" fill="#0f5fbf"/></svg>
       <span class="wordmark">License Renewal Program</span>
-      <span class="program">for Microsoft 365</span><span class="v2-flag" title="Separate preview copy; the current prototype is unchanged">Preview v2</span>
+      <span class="program">for Microsoft 365</span>
     </div>
     <nav class="tabs" id="tabs" aria-label="Switch view"></nav>
     <div class="picker" id="picker"></div>
@@ -741,7 +740,7 @@
   /* ====================================================================
      Config & seed data
      ==================================================================== */
-  const STORE_KEY = 'cs-renewal-preview-v2-data'; // preview v2: kept apart from the current prototype's data
+  const STORE_KEY = 'cs-renewal-preview-v2-data'; // name kept so saved demo data carries over
   const UI_KEY = 'cs-renewal-preview-v2-ui';
   const START_DATE = '2026-12-09';
   const WINDOW_DAYS = 60;    // renewal requests open this many days before the end date
@@ -758,10 +757,10 @@
     { id: 'kestrel',    name: 'Kestrel Design Studio', domain: 'kestrel.example',      contact:'Mia Novak',  email:'mia.novak@kestrel.example',      type:'Reseller', period:'1m', remind:[14,7,3], added:'2026-01-19' }
   ];
 
-  // Two sign-in pages from one file: /v2/ is the Customer Portal and /v2/admin/ the Admin Panel. Each page
+  // Two sign-in pages from one file: / is the Customer Portal and /admin/ the Admin Panel. Each page
   // signs in only its own kind of account.
   const PORTAL = /\/admin(\/|\/index\.html)?$/i.test(location.pathname) ? 'admin' : 'customer';
-  // Built from the folder, not relative, so it also works when the address has no final slash (/v2/admin).
+  // Built from the folder, not relative, so it also works when the address has no final slash (/admin).
   const BASE = location.pathname.replace(/\/admin(\/|\/index\.html)?$/i, '').replace(/\/index\.html$/i, '').replace(/\/$/, '');
   const OTHER_URL = BASE + (PORTAL === 'admin' ? '/' : '/admin/') + (location.protocol === 'file:' ? 'index.html' : '');
 
@@ -890,7 +889,7 @@
     return d;
   }
 
-  /* Preview v2 — reminder emails. Runs while the page loads too, so it uses only helpers defined above `let data`.
+  /* Reminder emails. Runs while the page loads too, so it uses only helpers defined above `let data`.
      An automatic reminder goes out 14, 7 and 3 days before an end date (as the customer has chosen), only for
      licenses that still have no request on that day, and never for a day before the customer was added. */
   // Licenses grouped by customer, then by end date: built once per run, so thousands of customers stay quick.
@@ -1623,7 +1622,7 @@
     </div>`;
   }
 
-  // The offer a customer can still use, if any (Preview v2).
+  // The offer a customer can still use, if any.
   function activeOffer(cid){
     return data.emails.find(e => e.customerId === cid && e.kind === 'offer' && toUTC(e.until) >= toUTC(data.simDate)) || null;
   }
@@ -1930,7 +1929,7 @@
   }
 
   /* ====================================================================
-     Preview v2 — Customers, one page per customer, adding customers, reminder emails and offers
+     Customers, one page per customer, adding customers, reminder emails and offers
      ==================================================================== */
   const findCust = id => data.customers.find(c => c.id === id);
   const custPeriod = id => (findCust(id) || {}).period || '1y';
@@ -2796,7 +2795,7 @@
     renderTabs();
     renderTour();
     pruneUndoToasts();
-    document.title = `${!ui.signedIn ? (login.change ? 'Choose your password' : PORTAL === 'admin' ? 'Admin sign-in' : 'Customer sign-in') : ui.pwOpen ? 'Change password' : ui.view === 'admin' ? ({ customers:'Customers', customer:(findCust(ui.adminCust) || {}).name || 'Customer', add:'Add customers', team:'Admin team' }[ui.adminPage] || 'Renewal Requests Queue') : 'My Licenses'} — License Renewal Program (Preview v2)`;
+    document.title = `${!ui.signedIn ? (login.change ? 'Choose your password' : PORTAL === 'admin' ? 'Admin sign-in' : 'Customer sign-in') : ui.pwOpen ? 'Change password' : ui.view === 'admin' ? ({ customers:'Customers', customer:(findCust(ui.adminCust) || {}).name || 'Customer', add:'Add customers', team:'Admin team' }[ui.adminPage] || 'Renewal Requests Queue') : 'My Licenses'} — License Renewal Program`;
     document.getElementById('app').innerHTML = !ui.signedIn ? renderStart() : ui.pwOpen ? renderPwPage() : ui.view === 'admin' ? renderAdminPage() : renderCustomer();
     if (forms.request) syncRequestForm(true);
     if (forms.decline) syncDeclineForm(false);

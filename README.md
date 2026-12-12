@@ -2,68 +2,49 @@
 
 A clickable prototype of the License Renewal Program workflow: **licenses never renew on their own.** A customer has to request renewal, and only those requests reach the Admin Panel. Any license with no request ends automatically on its end date.
 
-It is one self-contained file, `index.html`. It needs no build, no server code and no internet connection once loaded.
+It is one self-contained file, `index.html`, copied to `admin/index.html` so the two sign-in pages have their own addresses. It needs no build, no server code and no internet connection once loaded.
 
-## Preview v2 (`/v2/`)
+## Two sign-in pages
 
-A newer version is at [`/v2/`](v2/index.html), next to this one. It adds:
+- **Customer Portal:** [`/`](index.html). Customers see which licenses end and when, choose a term (1, 3, 6 or 12 months) and the licenses to keep, and send a renewal request.
+- **Admin Panel:** [`/admin/`](admin/index.html). CloudSwift staff import sheets, renew or decline requests, and manage customers and the team.
 
-- **Import an Excel (.xlsx) or CSV sheet** with the columns Date, Domain and Quantity. The header can be on any of the first rows, bare account names are accepted, and dates that look like typos are flagged before anything is saved.
-- **Importing again updates instead of adding twice:** later end dates and changed license counts are applied, and an older sheet never moves an end date back.
-- **Catch-up reminders:** customers imported with less than 14 days left can get a reminder at once, if you tick the box.
-- **Customers** pages with each customer's licenses, emails, reminder settings and history.
+Each page signs in only its own kind of account. Old `/v2/` and `/v2/admin/` links redirect here.
 
-- **Separate sign-in pages:** customers sign in at [`/v2/`](v2/index.html), CloudSwift staff at [`/v2/admin/`](v2/admin/index.html). Each page signs in only its own kind of account.
-- **Named admins:** each admin has their own email and password. The **Team** tab adds admins, resets passwords and switches sign-ins off, and processed requests show who renewed or declined them.
-- **Customer sign-ins made by admins:** on each customer's page, **Customer Portal sign-in** creates a sign-in with a first password. The person must choose their own password the first time they sign in.
+## Demo sign-ins
 
-Its data is separate from this version's, and all of it is made-up sample data.
-
-### Preview v2 demo sign-ins
-
-The sign-in pages do not list these. Admins sign in at `/v2/admin/`, customers at `/v2/`.
+The sign-in pages do not list these.
 
 | Who | Sign in at | Email | Password |
 |---|---|---|---|
-| Admin, Alex Morgan | `/v2/admin/` | `alex.morgan@renewals.example` | `Alex#2026` |
-| Admin, Priya Nair | `/v2/admin/` | `priya.nair@renewals.example` | `Priya#2026` |
-| Customer, Brightline Logistics | `/v2/` | `dana.ortiz@brightline.example` | `Brightline#2026` |
-| Customer, Harbor Health Clinics | `/v2/` | `sam.patel@harborhealth.example` | `Harbor#2026` |
-| Customer, Kestrel Design Studio | `/v2/` | `mia.novak@kestrel.example` | `Kestrel#2026` |
+| Admin, Alex Morgan | `/admin/` | `alex.morgan@renewals.example` | `Alex#2026` |
+| Admin, Priya Nair | `/admin/` | `priya.nair@renewals.example` | `Priya#2026` |
+| Customer, Brightline Logistics | `/` | `dana.ortiz@brightline.example` | `Brightline#2026` |
+| Customer, Harbor Health Clinics | `/` | `sam.patel@harborhealth.example` | `Harbor#2026` |
+| Customer, Kestrel Design Studio | `/` | `mia.novak@kestrel.example` | `Kestrel#2026` |
 
 Sign-ins live in the viewer's own browser, with passwords stored only as salted hashes. This shows how sign-in will work but is **not real security**; the live system will check passwords on a server.
 
-## Sign in
+## What it does
 
-Each account sees only its own side. Choose **Use** next to an account on the sign-in screen to fill in the form.
+- **Import an Excel (.xlsx) or CSV sheet** with the columns Date, Domain and Quantity. The header can be on any of the first rows, bare account names are accepted, and dates that look like typos are flagged before anything is saved.
+- **Importing again updates instead of adding twice:** later end dates and changed license counts are applied, and an older sheet never moves an end date back.
+- **Reminder emails** 14, 7 and 3 days before each end date. Customers imported with less than 14 days left can get a reminder at once, if you tick the box.
+- **Requests** sorted by how soon the licenses end. Renew or decline each one; declining needs a reason, which the customer sees. The history records which admin acted.
+- **Customers** pages with each customer's licenses, emails, reminder settings, offers and history.
+- **Customer sign-ins made by admins:** on each customer's page, **Customer Portal sign-in** creates a sign-in with a first password. The person must choose their own password the first time they sign in.
+- **Named admins:** the **Team** tab adds admins, resets passwords and switches sign-ins off.
 
-| Opens | Email | Password |
-|---|---|---|
-| Admin Panel (Admin team) | `admin@renewals.example` | `Admin#2026` |
-| Customer Portal (Brightline Logistics) | `dana.ortiz@brightline.example` | `Brightline#2026` |
-| Customer Portal (Harbor Health Clinics) | `sam.patel@harborhealth.example` | `Harbor#2026` |
-| Customer Portal (Kestrel Design Studio) | `mia.novak@kestrel.example` | `Kestrel#2026` |
+## Demo controls
 
-These are demo accounts stored in the page itself. They show how sign-in will work, but they are **not real security**: anyone can read them in the page source. The live system will check passwords on a server.
+The dark strip at the top changes the simulated date. On a phone, it folds behind **Demo tools**.
 
-## One license = one seat
+- **+1 Day** and **+7 Days** move the date forward, so reminders go out and licenses with no request end.
+- **Simulate End Date Passed** jumps past the next end date.
+- **Reset Demo Data** starts over, after asking you to confirm.
+- **Walkthrough** shows the whole workflow in six steps, signing in and moving between the two pages for you.
 
-Every seat is its own license, with its own id and holder. A 45-seat Business Standard subscription is 45 licenses.
-
-- In the Customer Portal, **Request renewal** opens a checklist of the licenses in that row. Tick the ones to keep (for example **Only assigned**). Licenses left unticked end on their end date. On plans with 10 or more licenses, **Find a license** searches by name, email or license ID, and **Show** filters to ticked or unticked licenses.
-- Until Admin acts, the customer can **Withdraw request**. The licenses go back to *Ends unless you act*, and Admin sees the request as *Withdrawn* in Processed requests.
-- In the Admin Panel, each row is one request with its number of licenses, and shows how many of that subscription the customer left out. **Renew** (for example *Renew 72 licenses*) and **Decline** act on the whole request. **Find a request** searches by customer, plan or subscription ID.
-
-## What else you can try
-
-- **Customer Portal:** see which licenses end and when, and open **Show licenses** to see who holds each one.
-- **Admin Panel:** requests sorted by urgency and marked *Pending Renewal*. A bell counts unread requests, and unread rows are tagged *New*. Declining needs a reason, which the customer sees.
-- **Demo controls:** the dark strip at the top changes the simulated date. On a phone, they fold behind **Demo tools**.
-  - **+1 Day** and **+7 Days** move the date forward.
-  - **Simulate End Date Passed** shows licenses with no request ending automatically.
-  - **Reset Demo Data** starts over, after asking you to confirm.
-- **Guided walkthrough:** it follows Figure 1 of the workflow PDF, steps 1 to 4b, and signs in with the demo accounts for you.
-- **Both sides at once:** open the page in two browser tabs, sign in as a customer in one and as Admin in the other. They stay in sync, and Admin sees new requests arrive live.
+To watch both sides at once, open the customer page in one tab and the admin page in another, and sign in on each. They stay in sync.
 
 All data is fictional sample data kept in the viewer's own browser (`localStorage`). Nothing is sent anywhere. Because of that, a customer and an admin on **different computers** do not see each other's changes; that needs the server planned for Phase 2.
 
@@ -73,7 +54,7 @@ All data is fictional sample data kept in the viewer's own browser (`localStorag
 2. Set **Framework Preset** to **Other**. Leave **Build Command** and **Output Directory** empty, and leave **Root Directory** as `./`.
 3. Choose **Deploy**.
 
-Every push to `main` redeploys the site. The page has a `noindex` tag, so search engines will not list it; only people with the link will find it.
+Every push to `main` redeploys the site. `vercel.json` only redirects the old `/v2/` addresses. The page has a `noindex` tag, so search engines will not list it; only people with the link will find it.
 
 ## Notes
 
